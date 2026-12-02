@@ -4311,3 +4311,1042 @@ async function refreshCurrentHotelDetails() {
     }
 
 }
+
+// =====================================================
+// ADD LAND SERVICE MODAL
+// =====================================================
+
+const addLandServiceModal = document.getElementById(
+    "landServiceModal"
+);
+
+const btnAddNewLandService = document.getElementById(
+    "btnAddService"
+);
+
+const closeNewLandServiceModal = document.getElementById(
+    "closeLandServiceModal"
+);
+
+const cancelNewLandServiceBtn = document.getElementById(
+    "cancelLandServiceBtn"
+);
+
+
+// =====================================================
+// OPEN LAND SERVICE MODAL
+// =====================================================
+
+
+btnAddNewLandService.addEventListener("click", async () => {
+
+    addLandServiceModal.classList.add("open");
+
+    await loadAddServiceRegions();
+
+});
+
+
+
+// =====================================================
+// CLOSE LAND SERVICE MODAL
+// =====================================================
+
+closeNewLandServiceModal.addEventListener("click", () => {
+
+    addLandServiceModal.classList.remove("open");
+
+});
+
+
+// =====================================================
+// CANCEL LAND SERVICE MODAL
+// =====================================================
+
+cancelNewLandServiceBtn.addEventListener("click", () => {
+
+    addLandServiceModal.classList.remove("open");
+
+});
+
+
+// =====================================================
+// CLOSE ON OUTSIDE CLICK
+// =====================================================
+
+addLandServiceModal.addEventListener("click", (e) => {
+
+    if (e.target === addLandServiceModal) {
+
+        addLandServiceModal.classList.remove("open");
+
+    }
+
+});
+
+// =====================================================
+// LOAD EXISTING LAND SERVICE REGIONS
+// =====================================================
+
+async function loadAddServiceRegions() {
+
+    const regionSelect = document.getElementById(
+        "landServiceRegionInput"
+    );
+
+    const saveButton = document.getElementById(
+        "saveLandServiceNewBtn"
+    );
+
+    saveButton.disabled = true;
+
+    regionSelect.disabled = true;
+
+    regionSelect.innerHTML =
+        '<option value="">Loading Regions...</option>';
+
+    try {
+
+        const response = await fetch(
+            CONFIG.API_BASE + "/master-data/land-services",
+            {
+                headers: {
+                    "Authorization":
+                        `Bearer ${localStorage.getItem("token")}`
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (
+            !response.ok ||
+            !result.success ||
+            !Array.isArray(result.data)
+        ) {
+
+            throw new Error(
+                "Unable to load land service regions"
+            );
+
+        }
+
+        regionSelect.innerHTML =
+            '<option value="">Select Region</option>';
+
+        result.data.forEach(item => {
+
+            if (!item._id || !item.region) return;
+
+            const option = document.createElement("option");
+
+            option.value = item._id;
+
+            option.textContent = item.region;
+
+            regionSelect.appendChild(option);
+
+        });
+
+        if (regionSelect.options.length === 1) {
+
+            regionSelect.options[0].textContent =
+                "No Regions Found";
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "LOAD LAND SERVICE REGIONS ERROR:",
+            error
+        );
+
+        regionSelect.innerHTML =
+            '<option value="">Unable to load regions</option>';
+
+    } finally {
+
+        regionSelect.disabled =
+            regionSelect.options.length <= 1;
+
+    }
+
+}
+
+// =====================================================
+// ADD LAND SERVICE - DYNAMIC FIELDS
+// =====================================================
+
+const newLandServiceTypeInput = document.getElementById(
+    "landServiceTypeInput"
+);
+
+const newLandServiceFields = document.getElementById(
+    "landServiceDynamicFields"
+);
+
+
+// SERVICE TYPE CHANGE
+
+newLandServiceTypeInput.addEventListener("change", () => {
+
+    renderNewLandServiceFields();
+
+});
+
+
+// =====================================================
+// RENDER DYNAMIC FIELDS
+// =====================================================
+
+function renderNewLandServiceFields() {
+
+    const type = newLandServiceTypeInput.value;
+
+    newLandServiceFields.innerHTML = "";
+
+    if (!type) return;
+
+
+    // =============================================
+    // LOCAL SERVICE - ADULT / CHILD
+    // =============================================
+
+    if (type === "Local Service") {
+
+        newLandServiceFields.innerHTML = `
+
+            <div class="formGrid">
+
+                <div class="formGroup">
+
+                    <label>Adult Rate (USD)</label>
+
+                    <input
+                        id="newLandAdultRate"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="Enter adult rate">
+
+                </div>
+
+                <div class="formGroup">
+
+                    <label>Child Rate (USD)</label>
+
+                    <input
+                        id="newLandChildRate"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="Enter child rate">
+
+                </div>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    // =============================================
+    // TRANSFER / PRIVATE TOUR / SIC TOUR / MEAL
+    // =============================================
+
+    const showVehicle = type !== "Meal";
+
+    newLandServiceFields.innerHTML = `
+
+        <div class="formGrid">
+
+            ${showVehicle ? `
+
+                <div class="formGroup">
+
+                    <label>Vehicle</label>
+
+                    <input
+                        id="newLandVehicle"
+                        type="text"
+                        placeholder="Car / Van / Coach">
+
+                </div>
+
+                <div class="formGroup">
+
+                    <label>Guide</label>
+
+                    <select id="newLandGuide">
+
+                        <option value="false">
+                            Not Included
+                        </option>
+
+                        <option value="true">
+                            Included
+                        </option>
+
+                    </select>
+
+                </div>
+
+            ` : ""}
+
+            <div class="formGroup"
+                style="grid-column: 1 / -1;">
+
+                <label>Pricing Type</label>
+
+                <select id="newLandPricingType">
+
+                    ${type !== "Transfer" ? `
+                        <option value="price">
+                            Fixed Price / Per Person
+                        </option>
+                    ` : ""}
+
+                    <option value="rates">
+                        Pax-wise Rates
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div id="newLandPricingFields"
+            style="margin-top: 16px;">
+        </div>
+
+    `;
+
+
+    document.getElementById(
+        "newLandPricingType"
+    ).addEventListener("change", () => {
+
+        renderNewLandPricingFields();
+
+    });
+
+
+    renderNewLandPricingFields();
+
+}
+
+
+// =====================================================
+// RENDER PRICING FIELDS
+// =====================================================
+
+function renderNewLandPricingFields() {
+
+    const pricingType = document.getElementById(
+        "newLandPricingType"
+    ).value;
+
+    const container = document.getElementById(
+        "newLandPricingFields"
+    );
+
+
+    // FIXED PRICE
+
+    if (pricingType === "price") {
+
+        container.innerHTML = `
+
+            <div class="formGroup">
+
+                <label>Price Per Person (USD)</label>
+
+                <input
+                    id="newLandFixedPrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter price">
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    // PAX-WISE RATES
+
+    container.innerHTML = `
+
+        <div class="newLandRatesHeader">
+
+            <strong>Pax-wise Rates (USD)</strong>
+
+            <button
+                type="button"
+                id="addNewLandRateBtn"
+                class="blueBtn">
+
+                <i class="fa-solid fa-plus"></i>
+                Add Rate
+
+            </button>
+
+        </div>
+
+        <div id="newLandRateRows"></div>
+
+    `;
+
+
+    document.getElementById(
+        "addNewLandRateBtn"
+    ).addEventListener("click", () => {
+
+        addNewLandRateRow();
+
+    });
+
+
+    addNewLandRateRow();
+
+}
+
+
+// =====================================================
+// ADD MULTIPLE PAX RATE ROWS
+// =====================================================
+
+function addNewLandRateRow() {
+
+    const container = document.getElementById(
+        "newLandRateRows"
+    );
+
+    const row = document.createElement("div");
+
+    row.className = "newLandRateRow";
+
+    row.innerHTML = `
+
+        <div class="formGroup">
+
+            <label>Pax</label>
+
+            <input
+                class="newLandPaxInput"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="e.g. 2">
+
+        </div>
+
+        <div class="formGroup">
+
+            <label>Rate (USD)</label>
+
+            <input
+                class="newLandRateInput"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="Enter rate">
+
+        </div>
+
+        <button
+            type="button"
+            class="deleteBtn removeNewLandRateBtn"
+            title="Remove rate">
+
+            <i class="fa-solid fa-trash"></i>
+
+        </button>
+
+    `;
+
+
+    row.querySelector(
+        ".removeNewLandRateBtn"
+    ).addEventListener("click", () => {
+
+        if (container.children.length <= 1) {
+
+            alert("At least one rate is required.");
+
+            return;
+
+        }
+
+        row.remove();
+
+    });
+
+
+    container.appendChild(row);
+
+}
+
+// =====================================================
+// ADD LAND SERVICE - SAVE TO DATABASE
+// =====================================================
+
+const newLandSaveBtn = document.getElementById(
+    "saveLandServiceNewBtn"
+);
+
+const newLandRegionSelect = document.getElementById(
+    "landServiceRegionInput"
+);
+
+const newLandNameInput = document.getElementById(
+    "landServiceNameInput"
+);
+
+let isSavingNewLandService = false;
+
+
+// =====================================================
+// ENABLE SAVE BUTTON
+// =====================================================
+
+function updateNewLandSaveButton() {
+
+    newLandSaveBtn.disabled =
+        isSavingNewLandService ||
+        newLandRegionSelect.disabled ||
+        !newLandRegionSelect.value ||
+        !newLandServiceTypeInput.value ||
+        !newLandNameInput.value.trim();
+
+}
+
+newLandRegionSelect.addEventListener(
+    "change",
+    updateNewLandSaveButton
+);
+
+newLandServiceTypeInput.addEventListener(
+    "change",
+    updateNewLandSaveButton
+);
+
+newLandNameInput.addEventListener(
+    "input",
+    updateNewLandSaveButton
+);
+
+
+// =====================================================
+// VALIDATE PRICE
+// =====================================================
+
+function readNewLandPrice(input, label) {
+
+    if (!input || input.value.trim() === "") {
+
+        throw new Error(
+            `Please enter ${label}`
+        );
+
+    }
+
+    const value = Number(input.value);
+
+    if (!Number.isFinite(value) || value < 0) {
+
+        throw new Error(
+            `Invalid ${label}`
+        );
+
+    }
+
+    return value;
+
+}
+
+
+// =====================================================
+// SAVE SERVICE BUTTON
+// =====================================================
+
+newLandSaveBtn.addEventListener("click", async () => {
+
+    if (isSavingNewLandService) return;
+
+    const regionId = newLandRegionSelect.value;
+
+    const type = newLandServiceTypeInput.value;
+
+    const name = newLandNameInput.value.trim();
+
+
+    // VALIDATE BASIC DETAILS
+
+    if (!regionId || !type || !name) {
+
+        alert(
+            "Please select region, service type and enter service name."
+        );
+
+        return;
+
+    }
+
+    const service = {
+        name: name
+    };
+
+
+    // =================================================
+    // COLLECT SERVICE DETAILS
+    // =================================================
+
+    try {
+
+        // VEHICLE AND GUIDE
+
+        if (
+            type === "Transfer" ||
+            type === "Private Tour" ||
+            type === "SIC Tour"
+        ) {
+
+            service.vehicle =
+                document.getElementById(
+                    "newLandVehicle"
+                )?.value.trim() || "";
+
+            service.guide =
+                document.getElementById(
+                    "newLandGuide"
+                )?.value === "true";
+
+        }
+
+
+        // LOCAL SERVICE - ADULT / CHILD
+
+        if (type === "Local Service") {
+
+            service.adult = readNewLandPrice(
+                document.getElementById(
+                    "newLandAdultRate"
+                ),
+                "adult rate"
+            );
+
+            service.child = readNewLandPrice(
+                document.getElementById(
+                    "newLandChildRate"
+                ),
+                "child rate"
+            );
+
+        }
+
+
+        // OTHER SERVICE TYPES
+
+        else {
+
+            const pricingType =
+                document.getElementById(
+                    "newLandPricingType"
+                )?.value;
+
+
+            // FIXED PRICE
+
+            if (pricingType === "price") {
+
+                service.price = readNewLandPrice(
+                    document.getElementById(
+                        "newLandFixedPrice"
+                    ),
+                    "service price"
+                );
+
+            }
+
+
+            // PAX-WISE RATES
+
+            else if (pricingType === "rates") {
+
+                service.rates = {};
+
+                const rows =
+                    newLandServiceFields.querySelectorAll(
+                        ".newLandRateRow"
+                    );
+
+                if (!rows.length) {
+
+                    throw new Error(
+                        "Please add at least one rate"
+                    );
+
+                }
+
+                rows.forEach(row => {
+
+                    const paxInput =
+                        row.querySelector(
+                            ".newLandPaxInput"
+                        );
+
+                    const rateInput =
+                        row.querySelector(
+                            ".newLandRateInput"
+                        );
+
+                    const pax = Number(
+                        paxInput.value
+                    );
+
+                    if (
+                        !Number.isSafeInteger(pax) ||
+                        pax <= 0
+                    ) {
+
+                        throw new Error(
+                            "Please enter valid pax"
+                        );
+
+                    }
+
+                    const rate = readNewLandPrice(
+                        rateInput,
+                        "pax rate"
+                    );
+
+                    if (
+                        Object.prototype.hasOwnProperty.call(
+                            service.rates,
+                            String(pax)
+                        )
+                    ) {
+
+                        throw new Error(
+                            `Duplicate rate for ${pax} Pax`
+                        );
+
+                    }
+
+                    service.rates[String(pax)] = rate;
+
+                });
+
+            }
+
+            else {
+
+                throw new Error(
+                    "Please select a pricing type"
+                );
+
+            }
+
+        }
+
+    } catch (error) {
+
+        alert(error.message);
+
+        return;
+
+    }
+
+
+    // =================================================
+    // AUTHENTICATION
+    // =================================================
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+
+        alert(
+            "Session expired. Please login again."
+        );
+
+        return;
+
+    }
+
+
+    // =================================================
+    // SAVE TO BACKEND
+    // =================================================
+
+    isSavingNewLandService = true;
+
+    newLandSaveBtn.disabled = true;
+
+    const originalButtonText =
+        newLandSaveBtn.innerHTML;
+
+    newLandSaveBtn.innerHTML = `
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        Saving...
+    `;
+
+    let serviceSaved = false;
+
+    try {
+
+        const response = await fetch(
+
+            CONFIG.API_BASE +
+            "/land-services/add-service",
+
+            {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    "Authorization": `Bearer ${token}`
+
+                },
+
+                body: JSON.stringify({
+
+                    regionId: regionId,
+
+                    type: type,
+
+                    service: service
+
+                })
+
+            }
+
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+
+                result.message ||
+                "Unable to save land service"
+
+            );
+
+        }
+
+        serviceSaved = true;
+
+
+        // =============================================
+        // CLOSE AND RESET POPUP
+        // =============================================
+
+        addLandServiceModal.classList.remove("open");
+
+        newLandRegionSelect.value = "";
+
+        newLandServiceTypeInput.value = "";
+
+        newLandNameInput.value = "";
+
+        newLandServiceFields.innerHTML = "";
+
+
+        // =============================================
+        // SWITCH TO LAND SERVICE TAB
+        // =============================================
+
+        document.getElementById(
+            "hotelTab"
+        ).classList.remove("active");
+
+        document.getElementById(
+            "landTab"
+        ).classList.add("active");
+
+
+        // =============================================
+        // REFRESH LAND SERVICE TREE
+        // =============================================
+
+        await reloadLandServicesKeepingState();
+
+
+        // SUCCESS MESSAGE
+
+        alert(
+            "Land service added successfully!"
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "ADD LAND SERVICE ERROR:",
+            error
+        );
+
+        alert(
+            serviceSaved
+                ? "Service saved. Please refresh the Land Services tab."
+                : error.message || "Unable to save service"
+        );
+
+    } finally {
+
+        isSavingNewLandService = false;
+
+        newLandSaveBtn.innerHTML =
+            originalButtonText;
+
+        updateNewLandSaveButton();
+
+    }
+
+});
+
+// =====================================================
+// DELETE LAND SERVICE / PAX RATE
+// =====================================================
+
+window.deleteLandService = async function (
+    service,
+    type,
+    pax = null
+) {
+
+    if (!service?._parentId || !service?.name) {
+
+        alert("Service details not found");
+        return;
+
+    }
+
+    const isPaxDelete =
+        pax !== null &&
+        pax !== undefined &&
+        pax !== "";
+
+    const isLastRate =
+        isPaxDelete &&
+        Object.keys(service.rates || {}).length === 1;
+
+    // CONFIRMATION MESSAGE
+
+    let message;
+
+    if (isLastRate) {
+
+        message =
+            `This is the last Pax rate.\n\n` +
+            `Delete complete service "${service.name}"?`;
+
+    } else if (isPaxDelete) {
+
+        message =
+            `Delete ${pax} Pax rate from ` +
+            `"${service.name}"?`;
+
+    } else {
+
+        message =
+            `Delete service "${service.name}"?`;
+
+    }
+
+    if (!confirm(message)) return;
+
+
+    // AUTHENTICATION
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+
+        alert("Session expired. Please login again.");
+        return;
+
+    }
+
+
+    // DELETE REQUEST
+
+    try {
+
+        const response = await fetch(
+
+            CONFIG.API_BASE +
+            "/land-services/delete-service/" +
+            encodeURIComponent(service._parentId),
+
+            {
+
+                method: "DELETE",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    "Authorization": `Bearer ${token}`
+
+                },
+
+                body: JSON.stringify({
+
+                    type: type,
+
+                    serviceName: service.name,
+
+                    pax: isPaxDelete ? pax : null,
+
+                    confirmDeleteService: isLastRate || !isPaxDelete
+
+                })
+
+            }
+
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message || "Unable to delete service"
+            );
+
+        }
+
+        alert(result.message || "Deleted successfully");
+
+        // REFRESH EXISTING PAGE
+
+        window.location.reload();
+
+    } catch (error) {
+
+        console.error(
+            "DELETE LAND SERVICE ERROR:",
+            error
+        );
+
+        alert(error.message);
+
+    }
+
+};

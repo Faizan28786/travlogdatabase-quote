@@ -123,6 +123,14 @@
 
                     </button>
 
+                    <button type="button" id="btnAddService" class="blueBtn">
+
+                        <i class="fa-solid fa-plus"></i>
+                        Service
+
+                    </button>
+
+
                     <button id="btnRestoreHotel" class="restoreBtn">
                         <i class="fa-solid fa-rotate-left"></i>
                         Restore
@@ -328,6 +336,106 @@
         </div>
 
     </div>
+
+    <!-- =========================
+     ADD LAND SERVICE MODAL
+========================= -->
+
+    <div id="landServiceModal" class="modalOverlay">
+
+        <div class="modalBox">
+
+            <div class="modalHeader">
+
+                <h2>Add Land Service</h2>
+
+                <button type="button" id="closeLandServiceModal" class="modalClose">
+
+                    <i class="fa-solid fa-xmark"></i>
+
+                </button>
+
+            </div>
+
+            <div class="modalBody">
+
+                <div class="formGrid">
+
+                    <!-- REGION -->
+
+                    <div class="formGroup">
+
+                        <label>Region</label>
+
+                        <select id="landServiceRegionInput">
+
+                            <option value="">Select Region</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- SERVICE TYPE -->
+
+                    <div class="formGroup">
+
+                        <label>Service Type</label>
+
+                        <select id="landServiceTypeInput">
+
+                            <option value="">Select Service Type</option>
+                            <option value="Transfer">Transfer</option>
+                            <option value="Private Tour">Private Tour</option>
+                            <option value="SIC Tour">SIC Tour</option>
+                            <option value="Local Service">Local Service</option>
+                            <option value="Meal">Meal</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- SERVICE NAME -->
+
+                    <div class="formGroup" style="grid-column: 1 / -1;">
+
+                        <label>Service Name</label>
+
+                        <input id="landServiceNameInput" type="text" placeholder="Enter service name">
+
+                    </div>
+
+                </div>
+
+                <!-- DYNAMIC SERVICE FIELDS -->
+
+                <div id="landServiceDynamicFields" style="margin-top: 18px;">
+
+                </div>
+
+            </div>
+
+            <div class="modalFooter">
+
+                <button type="button" id="cancelLandServiceBtn" class="cancelBtn">
+
+                    Cancel
+
+                </button>
+
+                <button type="button" id="saveLandServiceNewBtn" class="blueBtn">
+
+                    <i class="fa-solid fa-floppy-disk"></i>
+
+                    Save Service
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
     <!-- DESTINATION MARGIN MODAL -->
     <div id="marginModal" class="modalOverlay" style="display:none;">
         <div class="modalBox">

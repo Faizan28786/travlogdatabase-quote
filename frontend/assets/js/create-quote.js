@@ -3081,6 +3081,7 @@ function buildPreviewFinal(data = null, showHeader = true) {
       ${seg.hotelCategory ? `(${seg.hotelCategory})` : ""}
     </strong>
     ${seg.roomType ? " / " + seg.roomType : ""}
+${seg.mealPlan ? " / <strong>" + seg.mealPlan + "</strong>" : ""}
 
   </div>
 </div>
@@ -4384,39 +4385,64 @@ async function handleWordClick() {
 
 }
 
-function handleWhatsappClick() {
 
-  if (!lastSavedQuote) {
-    alert("Please save quote first.");
-    return;
-  }
+// =====================================================
+// WHATSAPP QUOTATION DIRECT COPY
+// =====================================================
 
-  const phone = prompt(
-    "Enter WhatsApp Number with Country Code(Example: 918128367107)"
+async function handleWhatsappClick() {
+
+  const btn = document.getElementById(
+    "previewWhatsappBtn"
   );
 
-  if (!phone) return;
+  try {
 
-  // =========================================================
-  // IMPORTANT:
-  // Generate FINAL PREVIEW first.
-  // WhatsApp will use the exact same Final Preview content.
-  // =========================================================
+    const text = buildWhatsappMessage();
 
-  openPreviewModal();
+    if (!text || !text.trim()) {
+      alert("No quotation available to copy.");
+      return;
+    }
 
-  const text = buildWhatsappMessage();
+    // DIRECT COPY TO CLIPBOARD
 
-  if (!text || !text.trim()) {
-    alert("WhatsApp message could not be generated.");
-    return;
+    await navigator.clipboard.writeText(text);
+
+    if (btn) {
+
+      btn.innerHTML =
+        '<i class="fa-solid fa-check"></i> Copied!';
+
+      btn.classList.add("copied");
+
+      btn.title = "WhatsApp Quotation Copied!";
+
+      clearTimeout(btn.copyTimer);
+
+      btn.copyTimer = setTimeout(() => {
+
+        btn.innerHTML =
+          '<i class="fa-brands fa-whatsapp"></i> WhatsApp';
+
+        btn.classList.remove("copied");
+
+        btn.title = "Copy WhatsApp Quotation";
+
+      }, 2000);
+
+    }
+
+  } catch (error) {
+
+    console.error("WHATSAPP COPY ERROR:", error);
+
+    alert("Unable to copy WhatsApp quotation.");
+
   }
 
-  const url =
-    `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-
-  window.location.href = url;
 }
+
 
 async function handleEmailClick() {
 
@@ -4501,18 +4527,162 @@ function getPreviewEmailText() {
    MESSAGE BUILDERS
 ========================================================= */
 
+
+
+
 function buildWhatsappMessage() {
 
-  // Final Preview is the SINGLE source for WhatsApp.
-  // WhatsApp must never rebuild its own calculations.
+  const preview = document.getElementById(
+    "quoteModalPreview"
+  );
 
-  if (window.latestWhatsappText) {
-    return window.latestWhatsappText;
+  if (!preview || !preview.innerText.trim()) {
+    return "";
   }
 
-  return "";
+  // NORMAL TEXT COLOR REFERENCE
+
+  const normalElement =
+    preview.querySelector(".package-row > span") ||
+    preview;
+
+  const normalColor =
+    getComputedStyle(normalElement).color;
+
+  function convertNode(node, insideBold = false) {
+
+    // NORMAL TEXT
+
+    if (node.nodeType === Node.TEXT_NODE) {
+      return node.nodeValue.replace(/\s+/g, " ");
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return "";
+    }
+
+    const el = node;
+    const tag = el.tagName.toLowerCase();
+
+    if (el.matches(
+      "button, script, style, .preview-actions"
+    )) {
+      return "";
+    }
+
+    const style = getComputedStyle(el);
+
+    if (style.display === "none") {
+      return "";
+    }
+
+    // PRESERVE ORIGINAL NOTES AND SPACING
+
+    if (tag === "pre" ||
+      el.matches(".quotation-notes")) {
+
+      return "\n" +
+        el.textContent
+          .replace(/\r\n?/g, "\n")
+          .trim() +
+        "\n";
+
+    }
+
+    // ORIGINAL LINE BREAKS
+
+    if (tag === "br") {
+      return "\n";
+    }
+
+    if (tag === "hr") {
+      return "\n----------------------------\n";
+    }
+
+    // DETECT BOLD AND COLORED TEXT
+
+    const isBold =
+      el.matches(
+        "strong, b, h1, h2, h3, h4, " +
+        ".quotation-section-title, " +
+        ".quotation-option-title"
+      ) ||
+      (
+        el.matches("span") &&
+        (
+          Number(style.fontWeight) >= 600 ||
+          style.color !== normalColor
+        )
+      );
+
+    let text = Array.from(el.childNodes)
+      .map(child =>
+        convertNode(child, insideBold || isBold)
+      )
+      .join("");
+
+    // WHATSAPP BOLD FORMAT
+
+    if (isBold && !insideBold && text.trim()) {
+
+      text = text
+        .split("\n")
+        .map(line => {
+
+          const value = line.trim();
+
+          return value
+            ? line.replace(value, `*${value}*`)
+            : "";
+
+        })
+        .join("\n");
+
+    }
+
+    // KEEP BULLET POINTS
+
+    if (tag === "li") {
+      return "• " + text.trim() + "\n";
+    }
+
+    // COMPACT ROW SPACING
+
+    if ([
+      "div", "p", "section", "article",
+      "h1", "h2", "h3", "h4",
+      "ul", "ol", "tr"
+    ].includes(tag)) {
+
+      return text.trim() + "\n";
+
+    }
+
+    if (tag === "td" || tag === "th") {
+      return text.trim() + " ";
+    }
+
+    return text;
+
+  }
+
+  // FINAL FORMATTED WHATSAPP TEXT
+
+  let text = convertNode(preview);
+
+  text = text
+    .split("\n")
+    .map(line => line.trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  return text;
 
 }
+
+
+
 
 function buildEmailMessage() {
   const segments = getAllSegmentsData();
@@ -5243,24 +5413,24 @@ function initializeLandEvents() {
       list.style.maxHeight = "41px";
 
 
-const selectedOption =
-  serviceSelect.options[serviceSelect.selectedIndex];
+      const selectedOption =
+        serviceSelect.options[serviceSelect.selectedIndex];
 
-let serviceName = selectedOption.text;
+      let serviceName = selectedOption.text;
 
-try {
-  const serviceData = JSON.parse(
-    selectedOption.dataset.service || "{}"
-  );
+      try {
+        const serviceData = JSON.parse(
+          selectedOption.dataset.service || "{}"
+        );
 
-  serviceName = String(
-    serviceData.name ||
-    selectedOption.title ||
-    selectedOption.text
-  );
-} catch (error) {
-  serviceName = selectedOption.title || selectedOption.text;
-}
+        serviceName = String(
+          serviceData.name ||
+          selectedOption.title ||
+          selectedOption.text
+        );
+      } catch (error) {
+        serviceName = selectedOption.title || selectedOption.text;
+      }
 
 
       const price =
@@ -5714,3 +5884,95 @@ function getVehicleSeater(pax) {
 
   return "";
 }
+
+
+// =====================================================
+// COPY COMPLETE QUOTATION PREVIEW WITH ORIGINAL FORMAT
+// =====================================================
+
+document.getElementById("copyQuotePreviewBtn")
+  ?.addEventListener("click", function () {
+
+    const preview = document.getElementById(
+      "quoteModalPreview"
+    );
+
+    if (!preview || !preview.innerText.trim()) {
+      alert("No quotation available to copy.");
+      return;
+    }
+
+    const selection = window.getSelection();
+
+    if (!selection) return;
+
+    const previousRanges = [];
+
+    for (let i = 0; i < selection.rangeCount; i++) {
+      previousRanges.push(
+        selection.getRangeAt(i).cloneRange()
+      );
+    }
+
+    try {
+
+      // SELECT COMPLETE PREVIEW WITH ORIGINAL STYLING
+
+      const range = document.createRange();
+
+      range.selectNode(preview);
+
+      selection.removeAllRanges();
+
+      selection.addRange(range);
+
+      // COPY USING BROWSER NATIVE FORMATTING
+
+      const copied = document.execCommand("copy");
+
+      if (!copied) {
+        throw new Error("Copy failed");
+      }
+
+      // SUCCESS ICON
+
+      const btn = this;
+
+      btn.innerHTML =
+        '<i class="fa-solid fa-check"></i>';
+
+      btn.classList.add("copied");
+
+      btn.title = "Quotation Copied!";
+
+      setTimeout(() => {
+
+        btn.innerHTML =
+          '<i class="fa-solid fa-copy"></i>';
+
+        btn.classList.remove("copied");
+
+        btn.title = "Copy Quotation";
+
+      }, 2000);
+
+    } catch (error) {
+
+      console.error("COPY QUOTE ERROR:", error);
+
+      alert("Unable to copy quotation.");
+
+    } finally {
+
+      // RESTORE PREVIOUS SELECTION
+
+      selection.removeAllRanges();
+
+      previousRanges.forEach(range => {
+        selection.addRange(range);
+      });
+
+    }
+
+  });
+

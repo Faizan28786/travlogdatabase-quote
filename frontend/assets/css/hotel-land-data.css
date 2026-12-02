@@ -1657,3 +1657,178 @@ RESPONSIVE
     }
 
 }
+
+/* =====================================================
+   ADD LAND SERVICE MODAL
+===================================================== */
+
+#landServiceModal .modalBox {
+
+    width: min(760px, 92vw);
+    max-width: 760px;
+    max-height: 90vh;
+    border-radius: 16px;
+    overflow: auto;
+
+}
+
+#landServiceModal .formGrid {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+
+}
+
+#landServiceModal .formGroup {
+
+    width: 100%;
+    min-width: 0;
+
+}
+
+#landServiceModal .formGroup label {
+
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+
+}
+
+#landServiceModal .formGroup input,
+#landServiceModal .formGroup select,
+#landServiceModal .formGroup textarea {
+
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    box-sizing: border-box;
+
+    border: 1px solid #d7dee8;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #1e293b;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+#landServiceModal .formGroup select {
+
+    cursor: pointer;
+
+}
+
+#landServiceModal .formGroup input:focus,
+#landServiceModal .formGroup select:focus {
+
+    border-color: #3156b8;
+
+    box-shadow:
+        0 0 0 2px rgba(49, 86, 184, 0.08);
+
+}
+
+#landServiceModal .formGroup select:disabled {
+
+    background: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+
+}
+
+@media (max-width: 600px) {
+
+    #landServiceModal .formGrid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+/* =====================================================
+   ADD LAND SERVICE - DYNAMIC PRICING
+===================================================== */
+
+#landServiceModal .newLandRatesHeader {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 12px 14px;
+    margin-bottom: 12px;
+
+    background: #eef3fb;
+    border-radius: 8px;
+
+    color: #24449e;
+    font-size: 13px;
+
+}
+
+#landServiceModal .newLandRatesHeader .blueBtn {
+
+    padding: 8px 12px;
+    font-size: 12px;
+
+}
+
+#landServiceModal .newLandRateRow {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr) minmax(0, 1fr) 38px;
+
+    align-items: end;
+
+    gap: 12px;
+
+    margin-bottom: 12px;
+
+}
+
+#landServiceModal .removeNewLandRateBtn {
+
+    width: 38px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #dc2626;
+    color: white;
+
+    cursor: pointer;
+
+}
+
+#landServiceModal .removeNewLandRateBtn:hover {
+
+    background: #b91c1c;
+
+}
+
+#landServiceModal #newLandRateRows {
+
+    max-height: 260px;
+    overflow-y: auto;
+
+}

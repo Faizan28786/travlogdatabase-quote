@@ -1713,3 +1713,29 @@ s .passenger-grid .field {
     min-width: 280px !important;
     max-width: 280px !important;
 }
+/* ======================================
+   QUOTATION PREVIEW COPY BUTTON
+====================================== */
+
+#quoteActionModal .quote-modal-header {
+    position: relative;
+}
+
+#copyQuotePreviewBtn {
+    position: absolute;
+    right: 68px;
+    top: 18px;
+    background: #ffffff;
+    color: #24449e;
+    transition: 0.2s ease;
+}
+
+#copyQuotePreviewBtn:hover {
+    background: #24449e;
+    color: #ffffff;
+}
+
+#copyQuotePreviewBtn.copied {
+    background: #16a34a;
+    color: #ffffff;
+}

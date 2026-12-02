@@ -1,6 +1,8 @@
 const express = require("express");
 
 const router = express.Router();
+const authMiddleware = require("../middleware/authMiddleware");
+const roleMiddleware = require("../middleware/roleMiddleware");
 
 const {
     getLandServices,
@@ -19,6 +21,32 @@ router.post("/", createLandService);
 router.put("/:id", updateLandService);
 
 // Delete
-router.delete("/:id", deleteLandService);
+router.delete("/:id", (req, res) => {
+    return res.status(403).json({
+        success: false,
+        message: "Land Service deletion temporarily disabled"
+    });
+});
+router.delete(
+    "/delete-service/:id",
+    authMiddleware,
+    roleMiddleware("superadmin", "admin"),
+    deleteLandService
+);
+// =====================================================
+// ADD SERVICE INTO EXISTING REGION
+// =====================================================
+
+router.post(
+    "/add-service",
+
+    authMiddleware,
+
+    roleMiddleware("superadmin", "admin"),
+
+    require("../controllers/landServiceController")
+        .addServiceToRegion
+);
+
 
 module.exports = router;

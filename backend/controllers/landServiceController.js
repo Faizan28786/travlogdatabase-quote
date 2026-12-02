@@ -249,33 +249,421 @@ exports.updateLandService = async (req, res) => {
 };
 
 
+
+
 exports.deleteLandService = async (req, res) => {
+
     try {
 
-        const service = await LandService.findByIdAndDelete(
-            req.params.id
-        );
+        const { type, serviceName, pax } = req.body || {};
 
-        if (!service) {
-            return res.status(404).json({
+        const regionId = req.params.id;
+
+        const fieldMap = {
+            "Transfer": "transfer",
+            "Private Tour": "privateTours",
+            "SIC Tour": "sicTours",
+            "Local Service": "localServices",
+            "Meal": "meals"
+        };
+
+        if (
+            !/^[a-fA-F0-9]{24}$/.test(regionId) ||
+            !Object.prototype.hasOwnProperty.call(fieldMap, type) ||
+            typeof serviceName !== "string" ||
+            !serviceName.trim()
+        ) {
+            return res.status(400).json({
                 success: false,
-                message: "Land service not found"
+                message: "Invalid service details"
             });
         }
 
-        res.json({
+        const field = fieldMap[type];
+
+        const region = await LandService.findById(regionId).lean();
+
+        if (!region) {
+            return res.status(404).json({
+                success: false,
+                message: "Region not found"
+            });
+        }
+
+        const services = region[field] || [];
+
+        const matches = services.filter(
+            item => item.name === serviceName
+        );
+
+        if (matches.length !== 1) {
+            return res.status(409).json({
+                success: false,
+                message: "Service missing or duplicate name found"
+            });
+        }
+
+        const service = matches[0];
+
+        const hasPax =
+            pax !== null &&
+            pax !== undefined &&
+            pax !== "";
+
+        let operation;
+        let message;
+
+        // DELETE ONLY SELECTED PAX RATE
+
+        if (hasPax) {
+
+            const paxKey = String(pax);
+
+            if (
+                !/^[1-9][0-9]*$/.test(paxKey) ||
+                !service.rates ||
+                !Object.prototype.hasOwnProperty.call(
+                    service.rates, paxKey
+                )
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid Pax rate"
+                });
+            }
+
+            if (Object.keys(service.rates).length > 1) {
+
+                operation = {
+                    $unset: {
+                        [`${field}.$.rates.${paxKey}`]: ""
+                    }
+                };
+
+                message = "Selected Pax rate deleted";
+
+            } else {
+
+                if (req.body.confirmDeleteService !== true) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Service deletion confirmation required"
+                    });
+                }
+
+                operation = {
+                    $pull: {
+                        [field]: { name: serviceName }
+                    }
+                };
+
+                message = "Selected service deleted";
+
+            }
+
+        } else {
+
+            // DELETE ONLY SELECTED SERVICE
+
+            if (req.body.confirmDeleteService !== true) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Service deletion confirmation required"
+                });
+            }
+
+            operation = {
+                $pull: {
+                    [field]: { name: serviceName }
+                }
+            };
+
+            message = "Selected service deleted";
+
+        }
+
+        // UPDATE NESTED DATA ONLY
+        // NEVER DELETE REGION DOCUMENT
+
+        const result = await LandService.updateOne(
+            {
+                _id: regionId,
+                $and: [
+                    { [field]: services },
+                    {
+                        [field]: {
+                            $elemMatch: {
+                                name: serviceName
+                            }
+                        }
+                    }
+                ]
+            },
+            operation,
+            { upsert: false }
+        );
+
+        if (result.modifiedCount !== 1) {
+            return res.status(409).json({
+                success: false,
+                message: "Service changed. Please refresh."
+            });
+        }
+
+        return res.json({
             success: true,
-            message: "Land service deleted successfully"
+            message
         });
 
-    } catch (err) {
+    } catch (error) {
 
-        console.log(err);
+        console.error("DELETE SERVICE ERROR:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: err.message
+            message: "Unable to delete selected service"
         });
 
     }
+
+};
+
+
+
+// =====================================================
+// ADD NEW SERVICE INTO EXISTING REGION
+// =====================================================
+
+exports.addServiceToRegion = async (req, res) => {
+
+    try {
+
+        const { regionId, type, service } = req.body || {};
+
+        const fieldMap = {
+            "Transfer": "transfer",
+            "Private Tour": "privateTours",
+            "SIC Tour": "sicTours",
+            "Local Service": "localServices",
+            "Meal": "meals"
+        };
+
+        // VALIDATE REGION
+
+        if (
+            typeof regionId !== "string" ||
+            !/^[a-fA-F0-9]{24}$/.test(regionId)
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Please select a valid region"
+            });
+
+        }
+
+        // VALIDATE SERVICE TYPE
+
+        if (!Object.prototype.hasOwnProperty.call(
+            fieldMap, type
+        )) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service type"
+            });
+
+        }
+
+        const field = fieldMap[type];
+
+        // VALIDATE SERVICE NAME
+
+        if (
+            !service ||
+            typeof service.name !== "string" ||
+            !service.name.trim()
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Service name is required"
+            });
+
+        }
+
+        const newService = {
+            name: service.name.trim()
+        };
+
+        const validRate = value =>
+            typeof value === "number" &&
+            Number.isFinite(value) &&
+            value >= 0;
+
+        // VEHICLE AND GUIDE
+
+        if (
+            type === "Transfer" ||
+            type === "Private Tour" ||
+            type === "SIC Tour"
+        ) {
+
+            newService.vehicle =
+                String(service.vehicle || "").trim();
+
+            newService.guide =
+                service.guide === true;
+
+        }
+
+        // LOCAL SERVICE PRICING
+
+        if (type === "Local Service") {
+
+            if (
+                !validRate(service.adult) ||
+                !validRate(service.child)
+            ) {
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid adult or child rate"
+                });
+
+            }
+
+            newService.adult = service.adult;
+            newService.child = service.child;
+
+        }
+
+        // PAX-WISE PRICING
+
+        else if (
+            service.rates &&
+            typeof service.rates === "object" &&
+            !Array.isArray(service.rates)
+        ) {
+
+            const entries = Object.entries(service.rates);
+
+            if (
+                !entries.length ||
+                entries.some(([pax, rate]) =>
+                    !/^[1-9][0-9]*$/.test(pax) ||
+                    !validRate(rate)
+                )
+            ) {
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid pax-wise rates"
+                });
+
+            }
+
+            newService.rates = Object.fromEntries(entries);
+
+        }
+
+        // FIXED PRICE
+
+        else if (
+            type !== "Transfer" &&
+            validRate(service.price)
+        ) {
+
+            newService.price = service.price;
+
+        }
+
+        else {
+
+            return res.status(400).json({
+                success: false,
+                message: "Valid service pricing is required"
+            });
+
+        }
+
+        // CHECK REGION
+
+        const region = await LandService.findById(regionId);
+
+        if (!region) {
+
+            return res.status(404).json({
+                success: false,
+                message: "Region not found"
+            });
+
+        }
+
+        // PREVENT DUPLICATE SERVICE NAME
+
+        const escapedName = newService.name.replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
+
+        // SAVE INTO EXISTING ARRAY
+
+        const updatedRegion =
+            await LandService.findOneAndUpdate(
+                {
+                    _id: regionId,
+                    [`${field}.name`]: {
+                        $not: new RegExp(
+                            "^" + escapedName + "$",
+                            "i"
+                        )
+                    }
+                },
+                {
+                    $push: {
+                        [field]: newService
+                    }
+                },
+                {
+                    new: true
+                }
+            );
+
+        if (!updatedRegion) {
+
+            return res.status(409).json({
+                success: false,
+                message: "Service already exists or region changed"
+            });
+
+        }
+
+        return res.status(201).json({
+
+            success: true,
+
+            message: "Land service added successfully",
+
+            data: updatedRegion
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "ADD LAND SERVICE ERROR:",
+            error
+        );
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to save land service"
+
+        });
+
+    }
+
 };
