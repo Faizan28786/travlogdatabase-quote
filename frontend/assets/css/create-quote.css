@@ -1686,56 +1686,57 @@ s .passenger-grid .field {
 ========================================================= */
 
 #landPartContainer {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 #landPartContainer .land-grid {
-    display: grid !important;
+  display: grid !important;
 
-    /* 3 cards ek row mein */
-    grid-template-columns: repeat(3, 280px) !important;
+  /* 3 cards ek row mein */
+  grid-template-columns: repeat(3, 280px) !important;
 
-    gap: 14px !important;
+  gap: 14px !important;
 
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
 
-    justify-content: start !important;
-    align-items: start !important;
+  justify-content: start !important;
+  align-items: start !important;
 }
 
 #landPartContainer .land-city-card {
-    width: 280px !important;
-    min-width: 280px !important;
-    max-width: 280px !important;
+  width: 280px !important;
+  min-width: 280px !important;
+  max-width: 280px !important;
 }
+
 /* ======================================
    QUOTATION PREVIEW COPY BUTTON
 ====================================== */
 
 #quoteActionModal .quote-modal-header {
-    position: relative;
+  position: relative;
 }
 
 #copyQuotePreviewBtn {
-    position: absolute;
-    right: 68px;
-    top: 18px;
-    background: #ffffff;
-    color: #24449e;
-    transition: 0.2s ease;
+  position: absolute;
+  right: 68px;
+  top: 18px;
+  background: #ffffff;
+  color: #24449e;
+  transition: 0.2s ease;
 }
 
 #copyQuotePreviewBtn:hover {
-    background: #24449e;
-    color: #ffffff;
+  background: #24449e;
+  color: #ffffff;
 }
 
 #copyQuotePreviewBtn.copied {
-    background: #16a34a;
-    color: #ffffff;
+  background: #16a34a;
+  color: #ffffff;
 }
