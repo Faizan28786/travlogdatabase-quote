@@ -306,18 +306,24 @@
       <!-- RIGHT COLUMN -->
       <div class="right-column">
         <!-- PRICING SUMMARY -->
-        <div class="card sticky-card">
+        <div class="card sticky-card" id="pricingSummaryCard">
           <div class="card-header">
             <div class="card-header-icon green">
               <i class="fa-solid fa-money-bill-wave"></i>
             </div>
             <div>
               <h3>Pricing Summary</h3>
-              <p>Live quote costing based on all city segments and Services.</p>
             </div>
+            <button type="button" id="pricingSummaryToggle" aria-label="Toggle Pricing Summary" aria-expanded="false"
+              aria-controls="pricingSummaryContent">
+
+              <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
           </div>
 
-          <div class="summary-list">
+          <div class="summary-list" id="pricingSummaryContent" hidden>
             <!-- <div class="summary-item">
               <span>Total Pax</span>
               <strong id="summaryTotalPax">2</strong>

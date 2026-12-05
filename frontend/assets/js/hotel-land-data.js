@@ -1059,6 +1059,7 @@ function buildLandTree(data) {
             });
 
         }
+        makeLandCategoriesCollapsible(regionBody);
 
         tree.appendChild(regionCard);
 
@@ -5350,3 +5351,98 @@ window.deleteLandService = async function (
     }
 
 };
+
+// =====================================================
+// LAND SERVICE CATEGORY ACCORDION
+// =====================================================
+
+function makeLandCategoriesCollapsible(regionBody) {
+
+    const headers = Array.from(
+        regionBody.children
+    ).filter(el =>
+        el.classList.contains("categoryHeader")
+    );
+
+    headers.forEach(header => {
+
+        const categoryBody =
+            document.createElement("div");
+
+        categoryBody.className = "landCategoryBody";
+        categoryBody.hidden = true;
+
+        // Move existing items into category body
+
+        let next = header.nextElementSibling;
+
+        while (
+            next &&
+            !next.classList.contains("categoryHeader")
+        ) {
+
+            const current = next;
+
+            next = next.nextElementSibling;
+
+            categoryBody.appendChild(current);
+
+        }
+
+        // Add arrow
+
+        const arrow = document.createElement("i");
+
+        arrow.className =
+            "fa-solid fa-chevron-right landCategoryArrow";
+
+        header.prepend(arrow);
+
+        header.classList.add("landCategoryHeader");
+
+        header.setAttribute("role", "button");
+        header.setAttribute("tabindex", "0");
+        header.setAttribute("aria-expanded", "false");
+
+        header.after(categoryBody);
+
+        // Expand / Collapse
+
+        function toggleCategory() {
+
+            const isOpen = categoryBody.hidden;
+
+            categoryBody.hidden = !isOpen;
+
+            header.classList.toggle(
+                "landCategoryOpen",
+                isOpen
+            );
+
+            header.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+        }
+
+        header.addEventListener(
+            "click",
+            toggleCategory
+        );
+
+        header.addEventListener("keydown", event => {
+
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+                event.preventDefault();
+                toggleCategory();
+            }
+
+        });
+
+    });
+
+}

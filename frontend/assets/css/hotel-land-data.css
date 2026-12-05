@@ -1923,7 +1923,7 @@ RESPONSIVE
     margin-bottom: 14px;
 }
 
-.rightPanel .rightHeader > div:first-child {
+.rightPanel .rightHeader>div:first-child {
     flex: 1;
     min-width: 0;
 }
@@ -1961,4 +1961,44 @@ RESPONSIVE
 .rightPanel::-webkit-scrollbar-thumb {
     background: #b8c5df;
     border-radius: 10px;
+}
+
+/* =========================================
+   LAND SERVICE CATEGORY ACCORDION
+========================================= */
+
+.landCategoryHeader {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    cursor: pointer;
+    user-select: none;
+
+    padding: 10px 8px;
+    border-radius: 8px;
+
+    transition: background 0.2s ease;
+}
+
+.landCategoryHeader:hover {
+    background: #edf2fb;
+}
+
+.landCategoryArrow {
+    font-size: 11px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.landCategoryOpen .landCategoryArrow {
+    transform: rotate(90deg);
+}
+
+.landCategoryBody[hidden] {
+    display: none !important;
+}
+
+.landCategoryBody {
+    padding-bottom: 5px;
 }

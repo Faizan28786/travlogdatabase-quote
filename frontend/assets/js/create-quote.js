@@ -5976,3 +5976,36 @@ document.getElementById("copyQuotePreviewBtn")
 
   });
 
+// =====================================================
+// PRICING SUMMARY COLLAPSE / EXPAND
+// =====================================================
+
+document.getElementById("pricingSummaryToggle")
+    ?.addEventListener("click", function () {
+
+        const content = document.getElementById(
+            "pricingSummaryContent"
+        );
+
+        const card = document.getElementById(
+            "pricingSummaryCard"
+        );
+
+        if (!content || !card) return;
+
+        const isExpanded = content.hidden;
+
+        content.hidden = !isExpanded;
+
+        card.classList.toggle(
+            "expanded",
+            isExpanded
+        );
+
+        this.setAttribute(
+            "aria-expanded",
+            String(isExpanded)
+        );
+
+    });
+
