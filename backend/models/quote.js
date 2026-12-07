@@ -110,6 +110,10 @@ const quoteSchema = new mongoose.Schema(
       type: Number,
       default: 0
     },
+    previewHtml: {
+      type: String,
+      default: ""
+    },
     confirmed: {
       type: Boolean,
       default: false

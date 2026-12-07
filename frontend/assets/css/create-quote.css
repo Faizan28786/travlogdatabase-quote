@@ -1745,51 +1745,51 @@ s .passenger-grid .field {
    COLLAPSIBLE PRICING SUMMARY
 ========================================= */
 
-#pricingSummaryCard > .card-header {
-    position: relative;
-    padding-right: 30px;
+#pricingSummaryCard>.card-header {
+  position: relative;
+  padding-right: 30px;
 }
 
 #pricingSummaryToggle {
-    position: absolute;
-    top: 0;
-    right: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
 
-    width: 28px;
-    height: 28px;
+  width: 28px;
+  height: 28px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    background: #f1f5ff;
-    color: #24449e;
+  background: #f1f5ff;
+  color: #24449e;
 
-    border: 1px solid #dbe7ff;
-    border-radius: 8px;
+  border: 1px solid #dbe7ff;
+  border-radius: 8px;
 
-    font-size: 12px;
-    cursor: pointer;
-    transition: 0.2s ease;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
 }
 
 #pricingSummaryToggle:hover {
-    background: #24449e;
-    color: #ffffff;
+  background: #24449e;
+  color: #ffffff;
 }
 
 #pricingSummaryToggle i {
-    transition: transform 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 #pricingSummaryToggle[aria-expanded="true"] i {
-    transform: rotate(180deg);
+  transform: rotate(180deg);
 }
 
 #pricingSummaryContent[hidden] {
-    display: none !important;
+  display: none !important;
 }
 
-#pricingSummaryCard:not(.expanded) > .card-header {
-    margin-bottom: 0;
+#pricingSummaryCard:not(.expanded)>.card-header {
+  margin-bottom: 0;
 }

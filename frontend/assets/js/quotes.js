@@ -465,6 +465,15 @@ function attachViewEvents() {
       }
 
       console.log("VIEW QUOTE:", quote);
+      console.log("SAVED PREVIEW LENGTH:",
+        quote.previewHtml?.length || 0
+      );
+
+      console.log("SAVED OPTIONS COUNT:",
+        Array.isArray(quote.options) ? quote.options.length : 0
+      );
+
+      console.log("SAVED FIELDS:", Object.keys(quote));
 
       openSavedQuotePreview(quote);
 

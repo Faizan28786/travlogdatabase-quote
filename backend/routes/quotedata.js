@@ -90,7 +90,8 @@ router.post("/save", async (req, res) => {
 
       hotelCost,
       transferCost,
-      grandTotal
+      grandTotal,
+      previewHtml
     } = req.body || {};
 
     if (!quoteNo) {
@@ -141,7 +142,11 @@ router.post("/save", async (req, res) => {
 
           hotelCost: Number(hotelCost) || 0,
           transferCost: Number(transferCost) || 0,
-          grandTotal: Number(grandTotal) || 0
+          grandTotal: Number(grandTotal) || 0,
+
+          ...(typeof previewHtml === "string" && previewHtml.trim()
+            ? { previewHtml }
+            : {})
         }
       },
       {

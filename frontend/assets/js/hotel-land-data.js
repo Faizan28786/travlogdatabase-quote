@@ -1799,7 +1799,7 @@ function showLandDetails(service, type) {
                 <button
                     class="editBtn"
                     onclick='openEditLandModal(
-                        ${JSON.stringify(service)},
+                        ${JSON.stringify(service).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;")},
                         "${type}"
                     )'>
                     <i class="fa-solid fa-pen"></i>
@@ -1808,7 +1808,7 @@ function showLandDetails(service, type) {
                 <button
                     class="deleteBtn"
                     onclick='deleteLandService(
-                        ${JSON.stringify(service)},
+                        ${JSON.stringify(service).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;")},
                         "${type}"
                     )'>
                     <i class="fa-solid fa-trash"></i>
@@ -1845,7 +1845,7 @@ function showLandDetails(service, type) {
                     <button
                         class="editBtn"
                         onclick='openEditLandModal(
-                            ${JSON.stringify(service)},
+                            ${JSON.stringify(service).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;")},
                             "${type}",
                             "price"
                         )'>
@@ -1855,7 +1855,7 @@ function showLandDetails(service, type) {
                     <button
                         class="deleteBtn"
                         onclick='deleteLandService(
-                            ${JSON.stringify(service)},
+                            ${JSON.stringify(service).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;")},
                             "${type}"
                         )'>
                         <i class="fa-solid fa-trash"></i>
@@ -1898,7 +1898,7 @@ function showLandDetails(service, type) {
                         <button
                             class="editBtn"
                             onclick='openEditLandModal(
-                                ${JSON.stringify(service)},
+                                ${JSON.stringify(service).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;")},
                                 "${type}",
                                 "${pax}"
                             )'>
@@ -1908,7 +1908,7 @@ function showLandDetails(service, type) {
                         <button
                             class="deleteBtn"
                             onclick='deleteLandService(
-                                ${JSON.stringify(service)},
+                                ${JSON.stringify(service).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;")},
                                 "${type}",
                                 "${pax}"
                             )'>
@@ -2971,10 +2971,9 @@ function openEditLandModal(service, type, pax) {
 
                         <label>Service Name</label>
 
-                        <input
-                            id="editLandServiceName"
-                            type="text"
-                            value="${service.name || ""}">
+<textarea
+    id="editLandServiceName"
+    rows="6">${String(service.name || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
 
                     </div>
 
@@ -3082,10 +3081,9 @@ function openEditLandModal(service, type, pax) {
 
                     <label>Service Name</label>
 
-                    <input
-                        id="editLandServiceName"
-                        type="text"
-                        value="${service.name || ""}">
+<textarea
+    id="editLandServiceName"
+    rows="6">${String(service.name || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
 
                 </div>
 
@@ -3176,76 +3174,104 @@ function openEditLandModal(service, type, pax) {
 /* =========================================================
    RELOAD LAND TREE WITHOUT RESETTING LEFT SIDE
 ========================================================= */
-async function reloadLandServicesKeepingState(selectedServiceName = "") {
-
+async function reloadLandServicesKeepingState(
+    selectedServiceName = "",
+    regionId = "",
+    serviceType = ""
+) {
     const tree = document.getElementById("hotelTree");
+    const scrollTop = tree.scrollTop;
 
-    // Save current scroll position
-    const scrollTop = tree?.scrollTop || 0;
+    const openRegions = new Set();
+    const openCategories = new Set();
 
-    // Save currently opened regions
-    const openRegions = [];
+    const categoryMap = {
+        "Transfer": "Transfers",
+        "Private Tour": "Private Tours",
+        "SIC Tour": "SIC Tours",
+        "Local Service": "Local Services",
+        "Meal": "Meals"
+    };
 
-    tree?.querySelectorAll(".treeRegion").forEach(region => {
+    // Save expanded regions and categories
+    tree.querySelectorAll(".treeRegion").forEach(region => {
+
+        const name = region.querySelector(
+            ".regionHeader"
+        )?.textContent.trim();
 
         const body = region.querySelector(".treeBody");
-        const header = region.querySelector(".regionHeader");
 
         if (body?.classList.contains("open")) {
-            openRegions.push(
-                header?.textContent.trim()
-            );
+            openRegions.add(name);
         }
 
+        region.querySelectorAll(".landCategoryHeader")
+            .forEach(header => {
+
+                if (header.getAttribute("aria-expanded") === "true") {
+                    openCategories.add(
+                        name + "|" + header.textContent.trim()
+                    );
+                }
+            });
     });
 
-    // Reload latest land data
+    // Fetch latest data
     await loadLandServices();
 
-    // Restore opened regions
-    tree?.querySelectorAll(".treeRegion").forEach(region => {
+    let selectedItem = null;
 
-        const body = region.querySelector(".treeBody");
+    const selectedRegion = window.landData?.find(
+        region => String(region._id) === String(regionId)
+    );
+
+    tree.querySelectorAll(".treeRegion").forEach(region => {
+
         const header = region.querySelector(".regionHeader");
-        const arrow = header?.querySelector(".arrow");
+        const name = header?.textContent.trim();
+        const body = region.querySelector(".treeBody");
 
-        const regionName = header?.textContent.trim();
-
-        if (openRegions.includes(regionName)) {
+        if (openRegions.has(name)) {
             body?.classList.add("open");
-            arrow?.classList.add("rotate");
+            header?.querySelector(".arrow")
+                ?.classList.add("rotate");
         }
 
+        region.querySelectorAll(".landCategoryHeader")
+            .forEach(category => {
+
+                const categoryName = category.textContent.trim();
+
+                if (openCategories.has(name + "|" + categoryName)) {
+                    if (category.nextElementSibling?.hidden) {
+                        category.click();
+                    }
+                }
+
+                if (
+                    selectedRegion &&
+                    name === selectedRegion.region &&
+                    categoryName === categoryMap[serviceType]
+                ) {
+                    const items = category.nextElementSibling
+                        ?.querySelectorAll(".hotelItem");
+
+                    selectedItem = Array.from(items || []).find(
+                        item => item.querySelector("span")
+                            ?.textContent.trim() === selectedServiceName
+                    ) || selectedItem;
+                }
+            });
     });
 
-    // Restore selected service
-    if (selectedServiceName) {
-
-        const items = tree?.querySelectorAll(".hotelItem");
-
-        items?.forEach(item => {
-
-            const text =
-                item.querySelector("span")?.textContent.trim();
-
-            if (text === selectedServiceName) {
-
-                items.forEach(x =>
-                    x.classList.remove("active")
-                );
-
-                item.classList.add("active");
-
-            }
-
-        });
-
+    // Automatically refresh selected service details
+    if (selectedItem) {
+        selectedItem.click();
     }
 
     // Restore scroll position
-    if (tree) {
-        tree.scrollTop = scrollTop;
-    }
+    tree.scrollTop = scrollTop;
 }
 async function saveEditedLandService(
     id,
@@ -3374,7 +3400,28 @@ async function saveEditedLandService(
 
 
             // Reload data without resetting left side
-            await reloadLandServicesKeepingState(serviceName);
+            await reloadLandServicesKeepingState(
+                serviceName,
+                id,
+                type
+            );
+
+            // Refresh selected Local Service details
+            const updatedRegion = result.data;
+
+            const updatedService = updatedRegion?.localServices?.find(
+                item => item.name === serviceName
+            );
+
+            if (updatedService) {
+                showLandDetails(
+                    {
+                        ...updatedService,
+                        _parentId: id
+                    },
+                    type
+                );
+            }
 
 
             alert(
@@ -3524,7 +3571,11 @@ async function saveEditedLandService(
 
 
         // Reload existing land data without resetting left side
-        await reloadLandServicesKeepingState(serviceName);
+        await reloadLandServicesKeepingState(
+    serviceName,
+    id,
+    type
+);
 
 
         alert(

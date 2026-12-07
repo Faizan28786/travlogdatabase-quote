@@ -3737,7 +3737,7 @@ function formatDate(dateStr) {
 
   return `${d.getDate()}${months[d.getMonth()]}`;
 }
-function openPreviewModal() {
+function openPreviewModal(showModal = true) {
 
   // =========================================================
   // SAVE CURRENT OPTION BEFORE BUILDING FINAL PREVIEW
@@ -4072,7 +4072,11 @@ ${finalPreviewWhatsappText}`;
   confirmQuoteActionBtn.style.display =
     "none";
 
-  quoteActionModal.classList.add("active");
+  if (showModal) {
+    quoteActionModal.classList.add("active");
+  }
+
+  return finalHtml;
 }
 
 /* =========================================================
@@ -5981,31 +5985,31 @@ document.getElementById("copyQuotePreviewBtn")
 // =====================================================
 
 document.getElementById("pricingSummaryToggle")
-    ?.addEventListener("click", function () {
+  ?.addEventListener("click", function () {
 
-        const content = document.getElementById(
-            "pricingSummaryContent"
-        );
+    const content = document.getElementById(
+      "pricingSummaryContent"
+    );
 
-        const card = document.getElementById(
-            "pricingSummaryCard"
-        );
+    const card = document.getElementById(
+      "pricingSummaryCard"
+    );
 
-        if (!content || !card) return;
+    if (!content || !card) return;
 
-        const isExpanded = content.hidden;
+    const isExpanded = content.hidden;
 
-        content.hidden = !isExpanded;
+    content.hidden = !isExpanded;
 
-        card.classList.toggle(
-            "expanded",
-            isExpanded
-        );
+    card.classList.toggle(
+      "expanded",
+      isExpanded
+    );
 
-        this.setAttribute(
-            "aria-expanded",
-            String(isExpanded)
-        );
+    this.setAttribute(
+      "aria-expanded",
+      String(isExpanded)
+    );
 
-    });
+  });
 

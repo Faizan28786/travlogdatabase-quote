@@ -75,7 +75,9 @@ exports.updateLandService = async (req, res) => {
             vehicle,
             pax,
             oldPax,
-            price
+            price,
+            adult,
+            child
         } = req.body;
 
         console.log("UPDATE LAND SERVICE REQUEST:", {
@@ -208,7 +210,21 @@ exports.updateLandService = async (req, res) => {
             service.price = Number(price) || 0;
 
         }
+        // ==========================================
+        // UPDATE LOCAL SERVICE ADULT / CHILD RATES
+        // ==========================================
 
+        if (type === "Local Service") {
+
+            if (adult !== undefined) {
+                service.adult = Number(adult);
+            }
+
+            if (child !== undefined) {
+                service.child = Number(child);
+            }
+
+        }
         // IMPORTANT
         landService.markModified(field);
 
