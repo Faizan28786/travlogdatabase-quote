@@ -3572,10 +3572,10 @@ async function saveEditedLandService(
 
         // Reload existing land data without resetting left side
         await reloadLandServicesKeepingState(
-    serviceName,
-    id,
-    type
-);
+            serviceName,
+            id,
+            type
+        );
 
 
         alert(
@@ -5497,3 +5497,197 @@ function makeLandCategoriesCollapsible(regionBody) {
     });
 
 }
+// ==========================================
+// LIVE HOTEL SEARCH WITH AUTO EXPAND
+// ==========================================
+
+(function setupLiveHotelSearch() {
+
+    const searchInput = document.getElementById("searchHotel");
+    const tree = document.getElementById("hotelTree");
+
+    if (!searchInput || !tree) return;
+
+    const originalStates = new Map();
+
+    function resetHotelSearch() {
+
+        originalStates.forEach((state, element) => {
+
+            if (!element.isConnected) return;
+
+            element.style.display = state.display;
+
+            if (state.isBody) {
+                element.classList.toggle("open", state.open);
+            }
+
+            if (state.isArrow) {
+                element.classList.toggle("rotate", state.rotate);
+            }
+
+        });
+
+        originalStates.clear();
+
+        tree.querySelector("#hotelSearchNoResults")?.remove();
+
+    }
+
+    function rememberState(element) {
+
+        if (originalStates.has(element)) return;
+
+        originalStates.set(element, {
+            display: element.style.display,
+            isBody: element.classList.contains("treeBody"),
+            open: element.classList.contains("open"),
+            isArrow: element.classList.contains("arrow"),
+            rotate: element.classList.contains("rotate")
+        });
+
+    }
+
+    function runHotelSearch() {
+
+        resetHotelSearch();
+
+        // Search only when Hotels tab is active
+        if (!hotelTab.classList.contains("active")) return;
+
+        const query = searchInput.value.trim().toLowerCase();
+
+        if (!query) return;
+
+        const hotels = tree.querySelectorAll(
+            ".hotelItem[data-hotel-name]"
+        );
+
+        if (!hotels.length) return;
+
+        let matchCount = 0;
+
+        hotels.forEach(item => {
+
+            const searchText = [
+                item.dataset.hotelName,
+                item.dataset.city,
+                item.dataset.region,
+                item.dataset.destination
+            ].join(" ").toLowerCase();
+
+            const isMatch = searchText.includes(query);
+
+            rememberState(item);
+
+            if (isMatch) {
+                matchCount++;
+            } else {
+                item.style.display = "none";
+            }
+
+        });
+
+        // Open matching Region, State, City and Category
+
+        tree.querySelectorAll(".accordion").forEach(header => {
+
+            const body = header.nextElementSibling;
+
+            if (!body || !body.classList.contains("treeBody")) {
+                return;
+            }
+
+            const card = header.parentElement;
+
+            const hasMatch = Array.from(
+                body.querySelectorAll(".hotelItem[data-hotel-name]")
+            ).some(item => item.style.display !== "none");
+
+            rememberState(card);
+            rememberState(body);
+
+            const arrow = header.querySelector(".arrow");
+
+            if (arrow) {
+                rememberState(arrow);
+            }
+
+            if (hasMatch) {
+
+                body.classList.add("open");
+
+                if (arrow) {
+                    arrow.classList.add("rotate");
+                }
+
+            } else {
+
+                card.style.display = "none";
+
+            }
+
+        });
+
+        // No matching hotels
+
+        if (matchCount === 0) {
+
+            const message = document.createElement("div");
+
+            message.id = "hotelSearchNoResults";
+
+            message.style.cssText =
+                "padding:20px 10px;text-align:center;" +
+                "color:#64748b;font-size:13px;";
+
+            message.textContent = "No matching hotels found.";
+
+            tree.appendChild(message);
+
+        }
+
+    }
+
+    // Live search while typing
+
+    searchInput.addEventListener("input", runHotelSearch);
+
+    // Reset search when switching tabs
+
+    [hotelTab, landTab].forEach(tab => {
+
+        tab.addEventListener("click", () => {
+
+            resetHotelSearch();
+
+            searchInput.value = "";
+
+        });
+
+    });
+
+    // Reapply search when hotel data reloads
+
+    const observer = new MutationObserver(records => {
+
+        const treeChanged = records.some(record =>
+            record.target === tree &&
+            [...record.addedNodes, ...record.removedNodes]
+                .some(node =>
+                    node.nodeType === 1 &&
+                    node.classList.contains("treeRegion")
+                )
+        );
+
+        if (treeChanged) {
+            runHotelSearch();
+        }
+
+    });
+
+    observer.observe(tree, {
+        childList: true
+    });
+
+})();

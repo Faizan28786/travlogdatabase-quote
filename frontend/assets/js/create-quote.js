@@ -3298,11 +3298,15 @@ ${seg.mealPlan ? " / <strong>" + seg.mealPlan + "</strong>" : ""}
         padding-left: 30px;
         list-style-type: disc;
     ">
-        ${groupedDays[day].map(service => `
-            <li style="margin-bottom: 6px;">
-                ${service}
-            </li>
-        `).join("")}
+${groupedDays[day].map(service => `
+    <li style="margin-bottom: 6px;">
+        ${String(service || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\r\n|\r|\n/g, "<br>")}
+    </li>
+`).join("")}
     </ul>
 
 </div>
@@ -4065,6 +4069,34 @@ ${finalPreviewWhatsappText}`;
 
   quoteModalSubtextEl.textContent =
     "Review quotation before saving.";
+
+  // ADD TRAVLOG GREETING
+  finalHtml = `
+  <div class="quotation-greeting" style="margin-bottom:18px;">
+
+    <div>
+      <strong><h1>Greetings from TravLog!</h1></strong>
+    </div>
+
+    <br>
+
+    <div>
+      Your Trusted Business Partner for Outbound
+      (<strong>Vietnam, Thailand &amp; Cambodia</strong>) and Inbound
+      (<strong>Himachal, Uttarakhand &amp; Rajasthan</strong>).
+    </div>
+
+    <br>
+
+    <div>
+      Thank you for your valuable inquiry. We are pleased
+      to present our quotation as detailed below.
+    </div>
+
+    <br>
+
+  </div>
+` + finalHtml;
 
   quoteModalPreviewEl.innerHTML =
     finalHtml;

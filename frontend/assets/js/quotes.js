@@ -547,7 +547,7 @@ function attachConfirmEvents() {
 
 }
 function openSavedQuotePreview(quote) {
-    // Display original saved final quotation
+  // Display original saved final quotation
   if (
     typeof quote.previewHtml === "string" &&
     quote.previewHtml.trim()
@@ -575,7 +575,7 @@ function openSavedQuotePreview(quote) {
 
     const frame = previewWindow.document.createElement("iframe");
 
-    frame.setAttribute("sandbox", "");
+    frame.setAttribute("sandbox", "allow-same-origin");
     frame.style.cssText =
       "width:100%;height:100vh;border:0;display:block;";
 
@@ -622,6 +622,10 @@ function openSavedQuotePreview(quote) {
     `;
 
     previewWindow.document.body.appendChild(frame);
+
+    // Add quotation copy buttons
+    addSavedQuoteCopyButtons(previewWindow, frame);
+
     return;
   }
   const currencySymbol =
@@ -1187,3 +1191,272 @@ if (searchInput) {
    INIT
 ================================ */
 loadQuotes();
+function addSavedQuoteCopyButtons(previewWindow, frame) {
+
+  const doc = previewWindow.document;
+
+  const toolbar = doc.createElement("div");
+
+  toolbar.style.cssText = `
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:10px;
+    padding:12px 20px;
+    background:#ffffff;
+    border-bottom:1px solid #e5e7eb;
+  `;
+
+  toolbar.innerHTML = `
+    <button id="savedCopyBtn" title="Copy Quotation"
+      style="
+        padding:9px 15px;
+        border:1px solid #d1d5db;
+        border-radius:8px;
+        background:#ffffff;
+        color:#263653;
+        font-weight:600;
+        cursor:pointer;
+      ">
+      📋 Copy
+    </button>
+
+    <button id="savedWhatsappBtn" title="Copy for WhatsApp"
+      style="
+        padding:9px 15px;
+        border:none;
+        border-radius:8px;
+        background:#16a34a;
+        color:white;
+        font-weight:600;
+        cursor:pointer;
+      ">
+      WhatsApp Copy
+    </button>
+  `;
+
+  doc.body.insertBefore(toolbar, frame);
+
+  doc.body.style.display = "flex";
+  doc.body.style.flexDirection = "column";
+  doc.body.style.height = "100vh";
+
+  frame.style.height = "0";
+  frame.style.flex = "1";
+
+  // NORMAL FORMATTED COPY
+  doc.getElementById("savedCopyBtn")
+    .addEventListener("click", function () {
+
+      const frameDoc = frame.contentDocument;
+
+      const preview = frameDoc?.getElementById(
+        "quoteModalPreview"
+      );
+
+      if (!preview) return;
+
+      const selection = frame.contentWindow.getSelection();
+      const range = frameDoc.createRange();
+
+      range.selectNodeContents(preview);
+
+      frame.contentWindow.focus();
+      selection.removeAllRanges();
+      selection.addRange(range);
+
+      const copied = frameDoc.execCommand("copy");
+
+      selection.removeAllRanges();
+
+      if (copied) {
+        this.textContent = "✓ Copied!";
+      } else {
+        alert("Unable to copy quotation.");
+      }
+
+      setTimeout(() => {
+        this.textContent = "📋 Copy";
+      }, 1500);
+
+    });
+
+  // WHATSAPP FORMATTED COPY
+  doc.getElementById("savedWhatsappBtn")
+    .addEventListener("click", async function () {
+
+      const preview = frame.contentDocument
+        ?.getElementById("quoteModalPreview");
+
+      if (!preview) return;
+
+      try {
+
+        const text = buildSavedWhatsappMessage(preview);
+
+        await previewWindow.navigator.clipboard
+          .writeText(text);
+
+        this.textContent = "✓ Copied!";
+
+        setTimeout(() => {
+          this.textContent = "WhatsApp Copy";
+        }, 1500);
+
+      } catch (error) {
+
+        console.error("COPY ERROR:", error);
+        alert("Unable to copy quotation.");
+
+      }
+
+    });
+
+}
+
+function buildSavedWhatsappMessage(preview) {
+
+  if (!preview || !preview.innerText.trim()) {
+    return "";
+  }
+
+  // NORMAL TEXT COLOR REFERENCE
+
+  const normalElement =
+    preview.querySelector(".package-row > span") ||
+    preview;
+
+  const normalColor =
+    preview.ownerDocument.defaultView.getComputedStyle(normalElement).color;
+
+  function convertNode(node, insideBold = false) {
+
+    // NORMAL TEXT
+
+    if (node.nodeType === Node.TEXT_NODE) {
+      return node.nodeValue.replace(/\s+/g, " ");
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return "";
+    }
+
+    const el = node;
+    const tag = el.tagName.toLowerCase();
+
+    if (el.matches(
+      "button, script, style, .preview-actions"
+    )) {
+      return "";
+    }
+
+    const style = preview.ownerDocument.defaultView.getComputedStyle(el);
+
+    if (style.display === "none") {
+      return "";
+    }
+
+    // PRESERVE ORIGINAL NOTES AND SPACING
+
+    if (tag === "pre" ||
+      el.matches(".quotation-notes")) {
+
+      return "\n" +
+        el.textContent
+          .replace(/\r\n?/g, "\n")
+          .trim() +
+        "\n";
+
+    }
+
+    // ORIGINAL LINE BREAKS
+
+    if (tag === "br") {
+      return "\n";
+    }
+
+    if (tag === "hr") {
+      return "\n----------------------------\n";
+    }
+
+    // DETECT BOLD AND COLORED TEXT
+
+    const isBold =
+      el.matches(
+        "strong, b, h1, h2, h3, h4, " +
+        ".quotation-section-title, " +
+        ".quotation-option-title"
+      ) ||
+      (
+        el.matches("span") &&
+        (
+          Number(style.fontWeight) >= 600 ||
+          style.color !== normalColor
+        )
+      );
+
+    let text = Array.from(el.childNodes)
+      .map(child =>
+        convertNode(child, insideBold || isBold)
+      )
+      .join("");
+
+    // WHATSAPP BOLD FORMAT
+
+    if (isBold && !insideBold && text.trim()) {
+
+      text = text
+        .split("\n")
+        .map(line => {
+
+          const value = line.trim();
+
+          return value
+            ? line.replace(value, `*${value}*`)
+            : "";
+
+        })
+        .join("\n");
+
+    }
+
+    // KEEP BULLET POINTS
+
+    if (tag === "li") {
+      return "• " + text.trim() + "\n";
+    }
+
+    // COMPACT ROW SPACING
+
+    if ([
+      "div", "p", "section", "article",
+      "h1", "h2", "h3", "h4",
+      "ul", "ol", "tr"
+    ].includes(tag)) {
+
+      return text.trim() + "\n";
+
+    }
+
+    if (tag === "td" || tag === "th") {
+      return text.trim() + " ";
+    }
+
+    return text;
+
+  }
+
+  // FINAL FORMATTED WHATSAPP TEXT
+
+  let text = convertNode(preview);
+
+  text = text
+    .split("\n")
+    .map(line => line.trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  return text;
+
+}
