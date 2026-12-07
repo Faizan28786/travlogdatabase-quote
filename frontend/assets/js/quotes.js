@@ -547,6 +547,83 @@ function attachConfirmEvents() {
 
 }
 function openSavedQuotePreview(quote) {
+    // Display original saved final quotation
+  if (
+    typeof quote.previewHtml === "string" &&
+    quote.previewHtml.trim()
+  ) {
+    const previewWindow = window.open(
+      "",
+      "_blank",
+      "width=1000,height=900"
+    );
+
+    if (!previewWindow) {
+      alert("Please allow pop-ups for this website.");
+      return;
+    }
+
+    const cssUrl = new URL(
+      "assets/css/create-quote.css",
+      window.location.href
+    ).href;
+
+    const landCssUrl = new URL(
+      "assets/css/land-package.css",
+      window.location.href
+    ).href;
+
+    const frame = previewWindow.document.createElement("iframe");
+
+    frame.setAttribute("sandbox", "");
+    frame.style.cssText =
+      "width:100%;height:100vh;border:0;display:block;";
+
+    previewWindow.document.title =
+      quote.quoteNo || "Quotation Preview";
+
+    previewWindow.document.body.style.margin = "0";
+
+    frame.srcdoc = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+
+        <link rel="stylesheet" href="${cssUrl}">
+        <link rel="stylesheet" href="${landCssUrl}">
+
+        <style>
+          body {
+            margin: 0;
+            padding: 20px;
+            background: #ffffff;
+          }
+
+          #quoteModalPreview {
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
+          }
+
+          .preview-actions {
+            display: none !important;
+          }
+        </style>
+      </head>
+
+      <body>
+        <div id="quoteModalPreview"
+             class="quote-modal-preview">
+          ${quote.previewHtml}
+        </div>
+      </body>
+      </html>
+    `;
+
+    previewWindow.document.body.appendChild(frame);
+    return;
+  }
   const currencySymbol =
     String(quote.country || "").toLowerCase() === "india"
       ? "₹"

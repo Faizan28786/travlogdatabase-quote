@@ -4084,6 +4084,12 @@ ${finalPreviewWhatsappText}`;
 ========================================================= */
 async function saveQuote() {
   try {
+    // Generate complete final quotation preview
+    const finalPreviewHtml = await openPreviewModal(false);
+
+    if (!finalPreviewHtml || !finalPreviewHtml.trim()) {
+      throw new Error("Unable to generate final quotation preview");
+    }
     const adults = Number(adultsEl?.value || 0);
     const childWithBed = Number(childWithBedEl?.value || 0);
     const childWithoutBed = Number(childWithoutBedEl?.value || 0);
@@ -4117,7 +4123,7 @@ async function saveQuote() {
       hotelCost: currentHotelCost,
       transferCost: currentTransferCost,
       grandTotal: currentGrandTotal,
-      previewHtml: window.latestPreviewHtml || ""
+      previewHtml: finalPreviewHtml
     };
 
     const res = await fetch(`${API_BASE}/save`, {
