@@ -5384,11 +5384,109 @@ window.deleteLandService = async function (
 
         }
 
-        alert(result.message || "Deleted successfully");
+// REFRESH WITHOUT PAGE RELOAD
 
-        // REFRESH EXISTING PAGE
+const tree = document.getElementById("hotelTree");
 
-        window.location.reload();
+// Preserve open categories
+const openCategories = new Map();
+
+tree.querySelectorAll(".treeRegion").forEach(region => {
+
+    const regionName = region
+        .querySelector(".regionHeader")
+        ?.textContent.trim();
+
+    const categories = Array.from(
+        region.querySelectorAll(".landCategoryHeader")
+    )
+    .filter(header =>
+        header.nextElementSibling?.hidden === false
+    )
+    .map(header => header.textContent.trim());
+
+    openCategories.set(regionName, categories);
+
+});
+
+const scrollTop = tree.scrollTop;
+
+// Fetch updated land services
+await reloadLandServicesKeepingState();
+
+// Restore open categories
+tree.querySelectorAll(".treeRegion").forEach(region => {
+
+    const regionName = region
+        .querySelector(".regionHeader")
+        ?.textContent.trim();
+
+    const categories = openCategories.get(regionName) || [];
+
+    region.querySelectorAll(".landCategoryHeader")
+        .forEach(header => {
+
+            if (
+                categories.includes(header.textContent.trim()) &&
+                header.nextElementSibling?.hidden
+            ) {
+                header.click();
+            }
+
+        });
+
+});
+
+// Find updated service in the correct region
+const fieldMap = {
+    "Transfer": "transfer",
+    "Private Tour": "privateTours",
+    "SIC Tour": "sicTours",
+    "Local Service": "localServices",
+    "Meal": "meals"
+};
+
+const updatedRegion = window.landData?.find(
+    region => String(region._id) === String(service._parentId)
+);
+
+const updatedService = updatedRegion?.[fieldMap[type]]?.find(
+    item => item.name === service.name
+);
+
+// Refresh right-side details
+if (isPaxDelete && !isLastRate && updatedService) {
+
+    showLandDetails({
+        ...updatedService,
+        _parentId: service._parentId
+    }, type);
+
+} else {
+
+    document.getElementById("hotelTitle").textContent =
+        "No Service Selected";
+
+    document.getElementById("hotelLocation").textContent = "";
+
+    document.getElementById("hotelSummary").innerHTML = "";
+
+    document.getElementById("roomTableHead").innerHTML = "";
+
+    document.getElementById("roomTableBody").innerHTML = `
+        <tr>
+            <td colspan="4">
+                Select a land service to view details.
+            </td>
+        </tr>
+    `;
+
+}
+
+// Restore sidebar scroll
+tree.scrollTop = scrollTop;
+
+alert(result.message || "Deleted successfully");
 
     } catch (error) {
 
