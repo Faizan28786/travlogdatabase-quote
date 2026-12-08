@@ -354,49 +354,6 @@ function renderQuotes(quotes) {
   attachConfirmEvents();
 }
 
-function attachConfirmEvents() {
-
-  const confirmButtons =
-    document.querySelectorAll(".confirmQuoteBtn");
-
-  confirmButtons.forEach(btn => {
-
-    btn.addEventListener("click", async () => {
-
-      const quoteId = btn.dataset.id;
-
-      try {
-
-        const response = await fetch(
-          `${API_BASE_URL}/quotes/${quoteId}/confirm`,
-          {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json"
-            }
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to update quote status");
-        }
-
-        await loadQuotes();
-
-      } catch (error) {
-
-        console.error("CONFIRM QUOTE ERROR:", error);
-
-        alert("Unable to update booking status.");
-
-      }
-
-    });
-
-  });
-
-}
-
 /* ================================
    DELETE QUOTE
 ================================ */
@@ -489,7 +446,8 @@ function attachViewEvents() {
 
 function attachConfirmEvents() {
 
-  const confirmButtons = document.querySelectorAll(".confirmQuoteBtn");
+  const confirmButtons =
+    document.querySelectorAll(".confirmQuoteBtn");
 
   confirmButtons.forEach(btn => {
 
@@ -502,42 +460,66 @@ function attachConfirmEvents() {
         return;
       }
 
-      const confirmBooking = confirm(
-        "Are you sure you want to confirm this booking?"
-      );
+      // CHECK CURRENT STATUS
+      const isConfirmed =
+        btn.classList.contains("confirmed");
 
-      if (!confirmBooking) return;
+      const newStatus = !isConfirmed;
+
+      // CONFIRMATION MESSAGE
+      const message = isConfirmed
+        ? "Are you sure you want to undo this confirmation?"
+        : "Are you sure you want to confirm this booking?";
+
+      if (!confirm(message)) return;
 
       try {
 
+        btn.disabled = true;
+
         const response = await fetch(
-          `http://localhost:5000/api/quote-data/confirm/${quoteId}`,
+          `${CONFIG.API_BASE}/quote-data/confirm/${quoteId}`,
           {
             method: "PATCH",
             headers: {
               "Content-Type": "application/json"
-            }
+            },
+            body: JSON.stringify({
+              confirmed: newStatus
+            })
           }
         );
 
         const data = await response.json();
+        console.log("REQUESTED STATUS:", newStatus);
+        console.log("CONFIRM API RESPONSE:", data);
+        console.log("SAVED STATUS:", data.quote?.confirmed);
 
         if (!response.ok || !data.success) {
-          throw new Error(data.message || "Failed to confirm quote.");
+          throw new Error(
+            data.message || "Failed to update quote status."
+          );
         }
 
-        alert("Booking confirmed successfully.");
+        alert(
+          newStatus
+            ? "Booking confirmed successfully."
+            : "Booking confirmation reverted successfully."
+        );
 
-        // Reload quotes so confirmed status is saved and displayed
-        loadQuotes();
+        await loadQuotes();
 
       } catch (error) {
 
         console.error("CONFIRM QUOTE ERROR:", error);
 
         alert(
-          error.message || "Failed to confirm booking."
+          error.message || "Failed to update booking status."
         );
+
+      } finally {
+
+        btn.disabled = false;
 
       }
 

@@ -224,20 +224,33 @@ router.get("/:quoteNo", async (req, res) => {
 });
 
 /* =========================================================
-   CONFIRM QUOTE
+   CONFIRM / UNCONFIRM QUOTE
    PATCH /api/quote-data/confirm/:id
 ========================================================= */
 router.patch("/confirm/:id", async (req, res) => {
   try {
+
     const quoteId = req.params.id;
+
+    const confirmed = req.body?.confirmed ?? true;
+
+    if (typeof confirmed !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid confirmation status"
+      });
+    }
 
     const updatedQuote = await Quote.findByIdAndUpdate(
       quoteId,
       {
-        confirmed: true
+        $set: {
+          confirmed: confirmed
+        }
       },
       {
-        new: true
+        new: true,
+        runValidators: true
       }
     );
 
@@ -250,18 +263,22 @@ router.patch("/confirm/:id", async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Quote confirmed successfully",
+      message: confirmed
+        ? "Quote confirmed successfully"
+        : "Quote confirmation reverted successfully",
       quote: updatedQuote
     });
 
   } catch (error) {
+
     console.log("CONFIRM QUOTE ERROR:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to confirm quote",
+      message: "Failed to update quote confirmation",
       error: error.message
     });
+
   }
 });
 

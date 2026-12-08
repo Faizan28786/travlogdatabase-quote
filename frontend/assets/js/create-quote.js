@@ -3328,7 +3328,49 @@ ${groupedDays[day].map(service => `
 
   }
   const selectedCountry = (countryEl?.value || "").toLowerCase();
+  // ================= INDIA NOTES =================
 
+  if (selectedCountry === "india") {
+
+    notesHtml = `
+
+<div class="quotation-section-title">
+    <strong>Inclusions:</strong>
+</div>
+
+<pre class="quotation-notes">
+· Accommodation on Double / Triple Sharing
+· Welcome drink in hotel
+· All Transfers and sightseeing by Exclusive Vehicle as per program on Point to point basis
+· Sightseeing points are covered only once during the Tour
+· Toll tax parking and driver allowances
+· Rates include all service charges and VAT
+· Rates are net and non commissionable
+· Service of our representative at the time of arrival and departure
+· All Tax/GST.
+</pre>
+
+<div class="quotation-section-title">
+    <strong>Exclusion:</strong>
+</div>
+
+<pre class="quotation-notes">
+· Train Fare/Air Fare
+· Any kind of Entry Fees
+· Any kind of personal expenses like telephone, Laundry, beverages (Both Hard &amp; Soft) etc.
+· Rohtang Pass, Manikaran, Atal Tunnel &amp; Sissu Sightseeing are not Included
+· Nainital &amp; Massoorie Sightseeing are not Included
+· Heater Charges are as per hotel policy and will be directly payable at hotel by Guest
+· Vehicle Ac will not work in hills.
+· Cab at disposal only from 08:00 hrs. to 18:00 hrs.
+· Union Vehicle Or any point which is covered by Unions
+· Night drive is not included in package
+· Cost of services which is not mentioned in the “Inclusions”
+</pre>
+
+`;
+
+  }
   if (selectedCountry === "vietnam") {
 
     notesHtml = `
@@ -3668,7 +3710,22 @@ ${String(country || "").trim().toLowerCase() === "vietnam" ? `
 `;
 
   let html = finalHtml;
+
   if (currentOption === Object.keys(quoteOptions).length - 1) {
+
+    // AVAILABILITY NOTE - INDIA & VIETNAM
+    if (selectedCountry === "india" || selectedCountry === "vietnam") {
+
+      html += `
+            <div style="margin: 12px 0;">
+                <strong>
+                    Note: These are only the rates. Hotels and rates are Strictly subject to availability.
+                </strong>
+            </div>
+        `;
+
+    }
+
     html += itineraryHtml;
     html += notesHtml;
   }
