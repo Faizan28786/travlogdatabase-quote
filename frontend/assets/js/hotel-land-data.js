@@ -5384,96 +5384,96 @@ window.deleteLandService = async function (
 
         }
 
-// REFRESH WITHOUT PAGE RELOAD
+        // REFRESH WITHOUT PAGE RELOAD
 
-const tree = document.getElementById("hotelTree");
+        const tree = document.getElementById("hotelTree");
 
-// Preserve open categories
-const openCategories = new Map();
+        // Preserve open categories
+        const openCategories = new Map();
 
-tree.querySelectorAll(".treeRegion").forEach(region => {
+        tree.querySelectorAll(".treeRegion").forEach(region => {
 
-    const regionName = region
-        .querySelector(".regionHeader")
-        ?.textContent.trim();
+            const regionName = region
+                .querySelector(".regionHeader")
+                ?.textContent.trim();
 
-    const categories = Array.from(
-        region.querySelectorAll(".landCategoryHeader")
-    )
-    .filter(header =>
-        header.nextElementSibling?.hidden === false
-    )
-    .map(header => header.textContent.trim());
+            const categories = Array.from(
+                region.querySelectorAll(".landCategoryHeader")
+            )
+                .filter(header =>
+                    header.nextElementSibling?.hidden === false
+                )
+                .map(header => header.textContent.trim());
 
-    openCategories.set(regionName, categories);
-
-});
-
-const scrollTop = tree.scrollTop;
-
-// Fetch updated land services
-await reloadLandServicesKeepingState();
-
-// Restore open categories
-tree.querySelectorAll(".treeRegion").forEach(region => {
-
-    const regionName = region
-        .querySelector(".regionHeader")
-        ?.textContent.trim();
-
-    const categories = openCategories.get(regionName) || [];
-
-    region.querySelectorAll(".landCategoryHeader")
-        .forEach(header => {
-
-            if (
-                categories.includes(header.textContent.trim()) &&
-                header.nextElementSibling?.hidden
-            ) {
-                header.click();
-            }
+            openCategories.set(regionName, categories);
 
         });
 
-});
+        const scrollTop = tree.scrollTop;
 
-// Find updated service in the correct region
-const fieldMap = {
-    "Transfer": "transfer",
-    "Private Tour": "privateTours",
-    "SIC Tour": "sicTours",
-    "Local Service": "localServices",
-    "Meal": "meals"
-};
+        // Fetch updated land services
+        await reloadLandServicesKeepingState();
 
-const updatedRegion = window.landData?.find(
-    region => String(region._id) === String(service._parentId)
-);
+        // Restore open categories
+        tree.querySelectorAll(".treeRegion").forEach(region => {
 
-const updatedService = updatedRegion?.[fieldMap[type]]?.find(
-    item => item.name === service.name
-);
+            const regionName = region
+                .querySelector(".regionHeader")
+                ?.textContent.trim();
 
-// Refresh right-side details
-if (isPaxDelete && !isLastRate && updatedService) {
+            const categories = openCategories.get(regionName) || [];
 
-    showLandDetails({
-        ...updatedService,
-        _parentId: service._parentId
-    }, type);
+            region.querySelectorAll(".landCategoryHeader")
+                .forEach(header => {
 
-} else {
+                    if (
+                        categories.includes(header.textContent.trim()) &&
+                        header.nextElementSibling?.hidden
+                    ) {
+                        header.click();
+                    }
 
-    document.getElementById("hotelTitle").textContent =
-        "No Service Selected";
+                });
 
-    document.getElementById("hotelLocation").textContent = "";
+        });
 
-    document.getElementById("hotelSummary").innerHTML = "";
+        // Find updated service in the correct region
+        const fieldMap = {
+            "Transfer": "transfer",
+            "Private Tour": "privateTours",
+            "SIC Tour": "sicTours",
+            "Local Service": "localServices",
+            "Meal": "meals"
+        };
 
-    document.getElementById("roomTableHead").innerHTML = "";
+        const updatedRegion = window.landData?.find(
+            region => String(region._id) === String(service._parentId)
+        );
 
-    document.getElementById("roomTableBody").innerHTML = `
+        const updatedService = updatedRegion?.[fieldMap[type]]?.find(
+            item => item.name === service.name
+        );
+
+        // Refresh right-side details
+        if (isPaxDelete && !isLastRate && updatedService) {
+
+            showLandDetails({
+                ...updatedService,
+                _parentId: service._parentId
+            }, type);
+
+        } else {
+
+            document.getElementById("hotelTitle").textContent =
+                "No Service Selected";
+
+            document.getElementById("hotelLocation").textContent = "";
+
+            document.getElementById("hotelSummary").innerHTML = "";
+
+            document.getElementById("roomTableHead").innerHTML = "";
+
+            document.getElementById("roomTableBody").innerHTML = `
         <tr>
             <td colspan="4">
                 Select a land service to view details.
@@ -5481,12 +5481,12 @@ if (isPaxDelete && !isLastRate && updatedService) {
         </tr>
     `;
 
-}
+        }
 
-// Restore sidebar scroll
-tree.scrollTop = scrollTop;
+        // Restore sidebar scroll
+        tree.scrollTop = scrollTop;
 
-alert(result.message || "Deleted successfully");
+        alert(result.message || "Deleted successfully");
 
     } catch (error) {
 

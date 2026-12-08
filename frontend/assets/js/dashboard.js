@@ -95,42 +95,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ================= LOAD STAFF COUNT =================
 
-async function loadStaffCount() {
+  async function loadStaffCount() {
 
-  if (!staffCountEl) return;
+    if (!staffCountEl) return;
 
-  // Keep existing Superadmin permission
-  if (user.role !== "superadmin") {
-    staffCountEl.textContent = "—";
-    return;
-  }
-
-  try {
-
-    const res = await fetch(`${CONFIG.API_BASE}/staff`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${token}`
-      }
-    });
-
-    const data = await res.json();
-
-    if (!res.ok || !data.success || !Array.isArray(data.staff)) {
-      throw new Error(data.message || "Failed to fetch staff");
+    // Keep existing Superadmin permission
+    if (user.role !== "superadmin") {
+      staffCountEl.textContent = "—";
+      return;
     }
 
-    staffCountEl.textContent = data.staff.length;
+    try {
 
-  } catch (error) {
+      const res = await fetch(`${CONFIG.API_BASE}/staff`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
 
-    console.error("Dashboard staff count error:", error);
+      const data = await res.json();
 
-    staffCountEl.textContent = "—";
+      if (!res.ok || !data.success || !Array.isArray(data.staff)) {
+        throw new Error(data.message || "Failed to fetch staff");
+      }
+
+      staffCountEl.textContent = data.staff.length;
+
+    } catch (error) {
+
+      console.error("Dashboard staff count error:", error);
+
+      staffCountEl.textContent = "—";
+
+    }
 
   }
-
-}
 
   async function loadHotels() {
 

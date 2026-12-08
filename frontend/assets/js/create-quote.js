@@ -4990,7 +4990,10 @@ async function populateLandServices(card, city) {
   const selects = card.querySelectorAll(".land-service");
 
   const services = [
-    ...(data.transfer || []),
+    ...(data.transfer || []).map(service => ({
+      ...service,
+      isTransfer: service.isTransfer ?? true
+    })),
     ...(data.privateTours || []),
     ...(data.sicTours || []),
     ...(data.localServices || []).map(service => ({
