@@ -110,6 +110,15 @@ const quoteSchema = new mongoose.Schema(
       type: Number,
       default: 0
     },
+    hotelCopyText: {
+      type: String,
+      default: ""
+    },
+
+    landCopyText: {
+      type: String,
+      default: ""
+    },
     previewHtml: {
       type: String,
       default: ""

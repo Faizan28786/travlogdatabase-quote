@@ -606,7 +606,7 @@ function openSavedQuotePreview(quote) {
     previewWindow.document.body.appendChild(frame);
 
     // Add quotation copy buttons
-    addSavedQuoteCopyButtons(previewWindow, frame);
+    addSavedQuoteCopyButtons(previewWindow, frame, quote);
 
     return;
   }
@@ -1173,7 +1173,7 @@ if (searchInput) {
    INIT
 ================================ */
 loadQuotes();
-function addSavedQuoteCopyButtons(previewWindow, frame) {
+function addSavedQuoteCopyButtons(previewWindow, frame, quote) {
 
   const doc = previewWindow.document;
 
@@ -1202,7 +1202,31 @@ function addSavedQuoteCopyButtons(previewWindow, frame) {
       ">
       📋 Copy
     </button>
+<button id="savedHotelCopyBtn" title="Copy Hotel Package"
+  style="
+    padding:9px 15px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+  ">
+  Hotel Copy
+</button>
 
+<button id="savedLandCopyBtn" title="Copy Land Package"
+  style="
+    padding:9px 15px;
+    border:none;
+    border-radius:8px;
+    background:#7c3aed;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+  ">
+  Land Copy
+</button>
     <button id="savedWhatsappBtn" title="Copy for WhatsApp"
       style="
         padding:9px 15px;
@@ -1225,7 +1249,62 @@ function addSavedQuoteCopyButtons(previewWindow, frame) {
 
   frame.style.height = "0";
   frame.style.flex = "1";
+  // SEPARATE HOTEL & LAND COPY
 
+  function attachSeparateCopy(buttonId, savedText, label) {
+
+    const button = doc.getElementById(buttonId);
+
+    if (!button) return;
+
+    button.addEventListener("click", async function () {
+
+      const text = typeof savedText === "string"
+        ? savedText.trim()
+        : "";
+
+      if (!text) {
+
+        alert(
+          label + " data is not available for this quotation."
+        );
+
+        return;
+      }
+
+      try {
+
+        await previewWindow.navigator.clipboard.writeText(text);
+
+        this.textContent = "✓ Copied!";
+
+        setTimeout(() => {
+          this.textContent = label;
+        }, 1500);
+
+      } catch (error) {
+
+        console.error(label + " ERROR:", error);
+
+        alert("Unable to copy " + label + " data.");
+
+      }
+
+    });
+
+  }
+
+  attachSeparateCopy(
+    "savedHotelCopyBtn",
+    quote.hotelCopyText,
+    "Hotel Copy"
+  );
+
+  attachSeparateCopy(
+    "savedLandCopyBtn",
+    quote.landCopyText,
+    "Land Copy"
+  );
   // NORMAL FORMATTED COPY
   doc.getElementById("savedCopyBtn")
     .addEventListener("click", function () {

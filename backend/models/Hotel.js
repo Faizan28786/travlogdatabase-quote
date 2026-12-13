@@ -7,7 +7,7 @@ const hotelSchema = new mongoose.Schema(
       default: "",
       trim: true
     },
-    
+
     destination: {
       type: String,
       required: true,
@@ -76,7 +76,11 @@ const hotelSchema = new mongoose.Schema(
       default: 0,
       min: 0
     },
-
+    // Separate Child With Bed rate for India
+    childWithBed: {
+      type: Number,
+      min: 0
+    },
     // Child No Bed rate
     childNoBed: {
       type: Number,

@@ -2034,6 +2034,30 @@ function getIndiaAdditionalMargin() {
     .toLowerCase() === "india" ? 100 : 0;
 }
 
+function getIndiaHotelCWBRate() {
+  const isIndia = String(countryEl?.value || "")
+    .trim()
+    .toLowerCase() === "india";
+
+  if (!isIndia) return 0;
+
+  return [...document.querySelectorAll(".city-segment")]
+    .reduce((total, segmentEl) => {
+      const hotel = getSelectedHotelRow(segmentEl);
+
+      const nights = Math.max(
+        1,
+        Number(
+          segmentEl.querySelector(".segment-nights")?.value || 1
+        )
+      );
+
+      const rate = Number(hotel?.childWithBed || 0);
+
+      return total + (Number.isFinite(rate) ? rate * nights : 0);
+    }, 0);
+}
+
 async function buildPreview() {
   const previewOptionIndex = currentOption;
 
@@ -2259,6 +2283,7 @@ async function buildPreview() {
         }
 
       });
+      childCost += getIndiaHotelCWBRate();
       childCost += getIndiaAdditionalMargin();
       childWithBedDisplayHtml += `
       <div>
@@ -2965,6 +2990,7 @@ ${itineraryHtml}
 
 
 function buildPreviewFinal(data = null, showHeader = true) {
+  const splitCwbLandRates = [];
 
   if (!previewBox) return;
 
@@ -3187,6 +3213,11 @@ ${seg.mealPlan ? " / <strong>" + seg.mealPlan + "</strong>" : ""}
         }
 
       });
+      splitCwbLandRates.push({
+  age,
+  rate: childCost
+});
+      childCost += getIndiaHotelCWBRate();
       childCost += getIndiaAdditionalMargin();
 
       childWithBedDisplayHtml += `
@@ -3590,7 +3621,7 @@ ${quotationAccommodation}
 <strong>
   ${formatCurrency(totalPerPerson + totalLandAdult + universalMargin)}
   ${String(country || "").trim().toLowerCase() === "india"
-      ? "Per Room"
+      ? "Per Room on Double Sharing(Without transportation)"
       : "Per Pax"}
 </strong>
 </span>
@@ -3642,11 +3673,11 @@ ${quotationAccommodation}
           cnbAgeHistory.filter(a => a !== "0-3").length;
 
         // Existing hotel calculation — DON'T CHANGE
-const hotelChildRate =
-  eligibleChildren > 0
-    ? (totalChildNoBed / eligibleChildren)
-      + getIndiaAdditionalMargin()
-    : 0;
+        const hotelChildRate =
+          eligibleChildren > 0
+            ? (totalChildNoBed / eligibleChildren)
+            + getIndiaAdditionalMargin()
+            : 0;
 
         // Existing land calculation — DON'T CHANGE
         let landPercent = 1;
@@ -3747,6 +3778,170 @@ ${String(country || "").trim().toLowerCase() === "vietnam" ? `
 
   previewBox.innerHTML = html;
   window.latestPreviewHtml = html;
+  // SEPARATE HOTEL & LAND COPY SNAPSHOT
+
+  const splitIsIndia =
+    String(country || "").trim().toLowerCase() === "india";
+
+  const splitHeader = [
+    `TRIP ID: ${quoteNo}`,
+    `DESTINATION: ${country}`,
+    `TRAVEL DATE: ${travelDate}`,
+    `NO OF PAX: ${totalPax}`,
+    `NO OF ROOM: ${rooms}`,
+    `NO OF NIGHT: ${totalNights}N/${totalNights + 1}D`
+  ].join("\n");
+
+  const splitHtmlToText = (source) => {
+    const container = document.createElement("div");
+
+    container.innerHTML = String(source || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(div|li|p|ul|h[1-6])>/gi, "\n");
+
+    return container.textContent
+      .split("\n")
+      .map(line => line.trim())
+      .filter(Boolean)
+      .join("\n");
+  };
+
+  const splitHotelLines = [
+    "ACCOMMODATION",
+    optionTitle.toUpperCase(),
+    splitHtmlToText(quotationAccommodation),
+    "",
+    "HOTEL PACKAGE COST",
+
+    `${splitIsIndia ? "Price Per Room" : "Price Per Person"}: ${formatCurrency(totalPerPerson + universalMargin)
+    } ${splitIsIndia ? "Per Room on Double Sharing (Without transportation)" : "Per Pax"}`,
+
+    `Extra Person: ${childWithBed > 0
+      ? formatCurrency(
+        totalExtraPerson / childWithBed +
+        (getIndiaAdditionalMargin() || universalMargin)
+      ) + " Per Person"
+      : "N/A"
+    }`
+  ];
+
+  const splitLandLines = [
+    optionTitle.toUpperCase(),
+    "LAND PACKAGE COST",
+
+    `Price Per Person: ${formatCurrency(totalLandAdult)} Per Pax`,
+
+    `Extra Person: ${childWithBed > 0
+      ? formatCurrency(totalLandAdult) + " Per Person"
+      : "N/A"
+    }`
+  ];
+
+  // CHILD WITH BED
+
+  if (landChild > 0 && splitCwbLandRates.length) {
+
+    splitHotelLines.push("Child With Bed:");
+    splitLandLines.push("Child With Bed:");
+
+    splitCwbLandRates.forEach((child, index) => {
+
+      splitHotelLines.push(
+        `Child ${index + 1} (${child.age}): ${formatCurrency(
+          getIndiaHotelCWBRate() +
+          getIndiaAdditionalMargin()
+        )
+        }`
+      );
+
+      splitLandLines.push(
+        `Child ${index + 1} (${child.age}): ${formatCurrency(child.rate)
+        }`
+      );
+
+    });
+
+  } else {
+
+    splitHotelLines.push("Child With Bed: N/A");
+    splitLandLines.push("Child With Bed: N/A");
+
+  }
+
+  // CHILD WITHOUT BED
+
+  const splitEligibleChildren =
+    cnbAgeHistory.filter(age => age !== "0-3");
+
+  const splitAgePercent = age => {
+    if (age === "0-3") return 0;
+    if (age === "4-6") return 0.5;
+    if (age === "7-9") return 0.8;
+    return 1;
+  };
+
+  const splitTotalWeight =
+    splitEligibleChildren.reduce(
+      (sum, age) => sum + splitAgePercent(age),
+      0
+    );
+
+  if (childWithoutBed > 0 && cnbAgeHistory.length) {
+
+    splitHotelLines.push("Child No Bed:");
+    splitLandLines.push("Child No Bed:");
+
+    cnbAgeHistory.forEach((age, index) => {
+
+      const hotelRate =
+        age === "0-3" || !splitEligibleChildren.length
+          ? 0
+          : totalChildNoBed / splitEligibleChildren.length
+          + getIndiaAdditionalMargin();
+
+      const landRate =
+        splitTotalWeight > 0
+          ? totalLandChildNoBed / splitTotalWeight
+          * splitAgePercent(age)
+          : 0;
+
+      splitHotelLines.push(
+        `Child ${index + 1} (${age}): ${formatCurrency(hotelRate)
+        }`
+      );
+
+      splitLandLines.push(
+        `Child ${index + 1} (${age}): ${formatCurrency(landRate)
+        }`
+      );
+
+    });
+
+  } else {
+
+    splitHotelLines.push("Child No Bed: N/A");
+    splitLandLines.push("Child No Bed: N/A");
+
+  }
+
+  if (itineraryHtml) {
+    splitLandLines.push(
+      "",
+      splitHtmlToText(itineraryHtml)
+    );
+  }
+
+  window.latestHotelCopyText = [
+    splitHeader,
+    "",
+    ...splitHotelLines
+  ].join("\n");
+
+  window.latestLandCopyText = [
+    splitHeader,
+    "",
+    ...splitLandLines
+  ].join("\n");
 
 }
 function formatQuoteDate(dateValue) {
@@ -3823,6 +4018,8 @@ function openPreviewModal(showModal = true) {
   const activeOption = currentOption;
 
   let finalHtml = "";
+  const hotelCopyParts = [];
+  const landCopyParts = [];
 
   const quoteNo = quoteNoEl?.textContent || "-";
   const country = countryEl?.value || "-";
@@ -3847,6 +4044,13 @@ function openPreviewModal(showModal = true) {
 
     // Build final preview from THIS option
     buildPreviewFinal(optionData, i === 0);
+    hotelCopyParts.push(
+      window.latestHotelCopyText || ""
+    );
+
+    landCopyParts.push(
+      window.latestLandCopyText || ""
+    );
 
     finalHtml += window.latestPreviewHtml || "";
 
@@ -4179,7 +4383,11 @@ ${finalPreviewWhatsappText}`;
   if (showModal) {
     quoteActionModal.classList.add("active");
   }
+  window.savedHotelCopyText =
+    hotelCopyParts.join("\n\n----------------\n\n");
 
+  window.savedLandCopyText =
+    landCopyParts.join("\n\n----------------\n\n");
   return finalHtml;
 }
 
@@ -4227,7 +4435,11 @@ async function saveQuote() {
       hotelCost: currentHotelCost,
       transferCost: currentTransferCost,
       grandTotal: currentGrandTotal,
-      previewHtml: finalPreviewHtml
+      previewHtml: finalPreviewHtml,
+
+      hotelCopyText: window.savedHotelCopyText || "",
+
+      landCopyText: window.savedLandCopyText || ""
     };
 
     const res = await fetch(`${API_BASE}/save`, {

@@ -598,7 +598,7 @@ router.get("/room-types", async (req, res) => {
 
     })
       .select(
-        "_id destination city hotelName category roomType mealPlan rate2D1N rate3D2N extraBed childNoBed note currency pricingUnit"
+        "_id destination city hotelName category roomType mealPlan rate2D1N rate3D2N extraBed childWithBed childNoBed note currency pricingUnit"
       )
       .sort({
         rate2D1N: 1,
@@ -1023,6 +1023,7 @@ router.post(
 
         // Extra Person / Child With Bed
         extraBed = 0,
+        childWithBed,
 
         // Child No Bed
         childNoBed = 0,
@@ -1159,7 +1160,15 @@ router.post(
               0,
               Number(extraBed) || 0
             ),
-
+          ...(String(destination).trim().toLowerCase() === "india"
+            && childWithBed !== undefined
+            ? {
+              childWithBed: Math.max(
+                0,
+                Number(childWithBed) || 0
+              )
+            }
+            : {}),
           childNoBed:
             Math.max(
               0,

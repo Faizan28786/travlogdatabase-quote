@@ -1072,6 +1072,8 @@ function buildLandTree(data) {
 
 function showHotelDetails(hotel) {
     currentSelectedHotel = hotel;
+    const isIndiaHotel =
+        String(hotel.destination || "").trim().toLowerCase() === "india";
 
     // Header
     document.getElementById("hotelTitle").innerText =
@@ -1098,8 +1100,9 @@ function showHotelDetails(hotel) {
         <th>Meal</th>
         <th>2D1N</th>
         <th>3D2N</th>
-        <th>Extra Bed</th>
-        <th>CNB</th>
+<th>Extra Bed</th>
+${isIndiaHotel ? "<th>CWB</th>" : ""}
+<th>CNB</th>
         <th>Action</th>
     </tr>
 `;
@@ -1184,9 +1187,13 @@ function showHotelDetails(hotel) {
 
             <td>${room.rate3D2N}</td>
 
-            <td>${room.extraBed}</td>
+<td>${room.extraBed}</td>
 
-            <td>${room.childNoBed}</td>
+${isIndiaHotel
+                ? `<td>${room.childWithBed ?? "-"}</td>`
+                : ""}
+
+<td>${room.childNoBed}</td>
 
             <td>
 
@@ -2361,6 +2368,38 @@ function setupHotelLocationDropdowns() {
 
 
 setupHotelLocationDropdowns();
+
+// INDIA ONLY - CHILD WITH BED FIELD
+function toggleIndiaChildWithBedField() {
+
+    const destination = document
+        .getElementById("hotelDestinationInput")
+        .value.trim().toLowerCase();
+
+    const group = document
+        .getElementById("hotelChildWithBedGroup");
+
+    const input = document
+        .getElementById("hotelChildWithBedInput");
+
+    if (!group || !input) return;
+
+    const isIndia = destination === "india";
+
+    group.style.display = isIndia ? "" : "none";
+    input.disabled = !isIndia;
+}
+
+document.getElementById("hotelDestinationInput")
+    .addEventListener("change", toggleIndiaChildWithBedField);
+
+document.getElementById("hotelDestinationInput")
+    .addEventListener("input", toggleIndiaChildWithBedField);
+
+document.getElementById("btnAddHotel")
+    .addEventListener("click", toggleIndiaChildWithBedField);
+
+toggleIndiaChildWithBedField();
 // =========================================
 // SAVE NEW HOTEL
 // =========================================
@@ -2400,6 +2439,8 @@ document.getElementById("saveHotelBtn").addEventListener("click", async () => {
 
     const childNoBed =
         Number(document.getElementById("hotelChildNoBedInput").value) || 0;
+    const childWithBed =
+        Number(document.getElementById("hotelChildWithBedInput").value) || 0;
 
     let pricingUnit =
         document.getElementById("hotelPricingUnitInput").value.trim().toLowerCase();
@@ -2503,7 +2544,10 @@ document.getElementById("saveHotelBtn").addEventListener("click", async () => {
                     mealPlan,
                     rate2D1N,
                     extraBed,
-                    childNoBed
+                    childNoBed,
+                    ...(destination.toLowerCase() === "india"
+                        ? { childWithBed }
+                        : {})
 
                 })
             }
@@ -2804,7 +2848,16 @@ function openEditRoomModal(room) {
                         min="0"
                         value="${room.extraBed ?? 0}">
                 </div>
-
+${String(room.destination || "").trim().toLowerCase() === "india" ? `
+    <div class="formGroup">
+        <label>Child With Bed</label>
+        <input
+            id="editChildWithBed"
+            type="number"
+            min="0"
+            value="${room.childWithBed ?? 0}">
+    </div>
+` : ""}
                 <div class="formGroup">
                     <label>Child No Bed</label>
                     <input
@@ -2877,7 +2930,14 @@ async function saveEditedRoom(id) {
         extraBed: Number(
             document.getElementById("editExtraBed").value
         ) || 0,
-
+        ...(document.getElementById("editChildWithBed")
+            ? {
+                childWithBed: Math.max(
+                    0,
+                    Number(document.getElementById("editChildWithBed").value) || 0
+                )
+            }
+            : {}),
         childNoBed: Number(
             document.getElementById("editChildNoBed").value
         ) || 0,
@@ -3915,7 +3975,16 @@ function openAddRoomTypeModal() {
 
                 </div>
 
-
+${String(currentSelectedHotel.destination || "").trim().toLowerCase() === "india" ? `
+    <div class="roomFormGroup">
+        <label>Child With Bed</label>
+        <input
+            id="newRoomChildWithBed"
+            type="number"
+            min="0"
+            value="0">
+    </div>
+` : ""}
                 <div class="roomFormGroup">
 
                     <label>Child No Bed</label>
@@ -4114,6 +4183,15 @@ async function saveNewRoomType() {
             rate3D2N: rate3D2N,
 
             extraBed: extraBed,
+
+            ...(document.getElementById("newRoomChildWithBed")
+                ? {
+                    childWithBed: Math.max(
+                        0,
+                        Number(document.getElementById("newRoomChildWithBed").value) || 0
+                    )
+                }
+                : {}),
 
             childNoBed: childNoBed
 
