@@ -2023,9 +2023,17 @@ function getLandChildCostByAge(age, type = "cnb") {
   return landRate;
 
 }
+
+
 /* =========================================================
    BUILD PREVIEW
 ========================================================= */
+function getIndiaAdditionalMargin() {
+  return String(countryEl?.value || "")
+    .trim()
+    .toLowerCase() === "india" ? 100 : 0;
+}
+
 async function buildPreview() {
   const previewOptionIndex = currentOption;
 
@@ -2251,7 +2259,7 @@ async function buildPreview() {
         }
 
       });
-
+      childCost += getIndiaAdditionalMargin();
       childWithBedDisplayHtml += `
       <div>
         Child ${index + 1} (${age}) = ${formatCurrency(childCost)}
@@ -2270,9 +2278,15 @@ async function buildPreview() {
     universalMargin;
   window.universalMargin = universalMargin;
 
+  // const hotelExtraRate =
+  //   childWithBed > 0
+  //     ? (totalExtraPerson / childWithBed) + Number(totalLandAdult || 0)
+  //     : 0;
   const hotelExtraRate =
     childWithBed > 0
-      ? (totalExtraPerson / childWithBed) + Number(totalLandAdult || 0)
+      ? (totalExtraPerson / childWithBed)
+      + Number(totalLandAdult || 0)
+      + (getIndiaAdditionalMargin() || universalMargin)
       : 0;
 
   const landExtraRate =
@@ -2551,9 +2565,9 @@ async function buildPreview() {
     <span class="package-value">
         <strong>
 ${childWithBed > 0
-      ? `${formatCurrency(hotelExtraDisplayRate)}
+      ? `${formatCurrency(hotelExtraDisplayRate + (getIndiaAdditionalMargin() || universalMargin))}
  + ${formatCurrency(landAdultDisplayRate)}
- = ${formatCurrency(hotelExtraDisplayRate + landAdultDisplayRate)} Per Person`
+ = ${formatCurrency(hotelExtraRate)} Per Person`
       : "N/A"
     }
         </strong>
@@ -2606,7 +2620,8 @@ ${childWithBed > 0
 
         const hotelChildRate =
           eligibleChildren > 0
-            ? totalChildNoBed / eligibleChildren
+            ? (totalChildNoBed / eligibleChildren)
+            + getIndiaAdditionalMargin()
             : 0;
 
         // ==========================================
@@ -2997,17 +3012,15 @@ function buildPreviewFinal(data = null, showHeader = true) {
   const childWithoutBed = Number(childWithoutBedEl?.value || 0);
   const landChild = Number(landChildEl?.value || 0);
 
-  // const hotelExtraRate =
-  //   childWithBed > 0
-  //     ? totalExtraPerson / childWithBed
-  //     : 0;
 
   // DISPLAY ONLY — existing calculation ko touch nahi karna
   totalLandAdult = calculateLandCost();
 
   const finalExtraPersonRate =
     childWithBed > 0
-      ? (totalExtraPerson / childWithBed) + Number(totalLandAdult || 0)
+      ? (totalExtraPerson / childWithBed)
+      + Number(totalLandAdult || 0)
+      + (getIndiaAdditionalMargin() || universalMargin)
       : 0;
 
 
@@ -3174,6 +3187,7 @@ ${seg.mealPlan ? " / <strong>" + seg.mealPlan + "</strong>" : ""}
         }
 
       });
+      childCost += getIndiaAdditionalMargin();
 
       childWithBedDisplayHtml += `
   ${index > 0 ? "<br>" : ""}
@@ -3628,10 +3642,11 @@ ${quotationAccommodation}
           cnbAgeHistory.filter(a => a !== "0-3").length;
 
         // Existing hotel calculation — DON'T CHANGE
-        const hotelChildRate =
-          eligibleChildren > 0
-            ? totalChildNoBed / eligibleChildren
-            : 0;
+const hotelChildRate =
+  eligibleChildren > 0
+    ? (totalChildNoBed / eligibleChildren)
+      + getIndiaAdditionalMargin()
+    : 0;
 
         // Existing land calculation — DON'T CHANGE
         let landPercent = 1;
