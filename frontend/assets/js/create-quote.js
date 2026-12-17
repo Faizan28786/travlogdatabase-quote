@@ -3214,9 +3214,9 @@ ${seg.mealPlan ? " / <strong>" + seg.mealPlan + "</strong>" : ""}
 
       });
       splitCwbLandRates.push({
-  age,
-  rate: childCost
-});
+        age,
+        rate: childCost
+      });
       childCost += getIndiaHotelCWBRate();
       childCost += getIndiaAdditionalMargin();
 
@@ -3442,16 +3442,6 @@ SERVICES INCLUDED
 PAYMENT TERM:
 · A 50% deposit is required upon confirmation of the booking.
 ·100% pre-payment must be made 7 days prior arrival.
-------------------------------------------------------
-● Fast Track Immigration(Arrivals)
-(Rates subject to change by Immigration authorities)
-✈️ Da Nang (DAD): $19 per person
-✈️ Tan Son Nhat – Ho Chi Minh City (SGN):
-• Line 2,3 – $25 per person
-• Line 1 – $45 per person
-
-✈️ Noi Bai – Hanoi (HAN): $20 per person
-✈️ Phu Quoc (PQC): $19 per person
 ------------------------------------------------------
 SERVICES EXCLUDED
 ● Visa approval and visa stamp fee
