@@ -3384,15 +3384,27 @@ ${groupedDays[day].map(service => `
 </div>
 
 <pre class="quotation-notes">
+Hotel Standard Time:
+Check in: 1400hrs (5 Star : 1500hrs)
+Check out:1200hrs
+
 · Accommodation on Double / Triple Sharing
 · Welcome drink in hotel
+· Rates include all service charges and VAT
+· Rates are net and non commissionable
+· Meals as mentioned ( CP - Breakfast | MAP - Breakfast & Dinner | AP - Breakfast, Lunch & Dinner)
+
+<strong>Transportation:</strong>
 · All Transfers and sightseeing by Exclusive Vehicle as per program on Point to point basis
 · Sightseeing points are covered only once during the Tour
 · Toll tax parking and driver allowances
-· Rates include all service charges and VAT
-· Rates are net and non commissionable
-· Service of our representative at the time of arrival and departure
-· All Tax/GST.
+· Vehicle Ac will not work in hills.
+· Cab at disposal only from 08:00 hrs. to 18:00 hrs.
+· Union Vehicle Or any point which is covered by Unions
+· Night drive is not included in package
+· Rohtang Pass, Manikaran, Atal Tunnel & Sissu Sightseeing are not Included / Unless mentioned in Inclusions
+· Nainital & Mussoorie Sightseeing are not Included - as Many points Vehicle not allowed
+· Uttarakhand - Bigger vehicle not allowed within City
 </pre>
 
 <div class="quotation-section-title">
@@ -3402,15 +3414,13 @@ ${groupedDays[day].map(service => `
 <pre class="quotation-notes">
 · Train Fare/Air Fare
 · Any kind of Entry Fees
-· Any kind of personal expenses like telephone, Laundry, beverages (Both Hard &amp; Soft) etc.
-· Rohtang Pass, Manikaran, Atal Tunnel &amp; Sissu Sightseeing are not Included
-· Nainital &amp; Massoorie Sightseeing are not Included
+· Any kind of personal expenses like telephone, Laundry, beverages (Both Hard & Soft) etc.
 · Heater Charges are as per hotel policy and will be directly payable at hotel by Guest
-· Vehicle Ac will not work in hills.
-· Cab at disposal only from 08:00 hrs. to 18:00 hrs.
-· Union Vehicle Or any point which is covered by Unions
-· Night drive is not included in package
 · Cost of services which is not mentioned in the “Inclusions”
+
+<strong>Cancellation policies:</strong>
+1. Hotel accommodation: - As per hotel policy
+2. Transfers / sightseeing  - Once booked & reconfirmed will be under 100% Cancellation
 </pre>
 
 `;
