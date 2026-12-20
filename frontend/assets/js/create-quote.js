@@ -3378,16 +3378,15 @@ ${groupedDays[day].map(service => `
   if (selectedCountry === "india") {
 
     notesHtml = `
-
+    <div style="margin: 12px 0;">
+    <strong>Hotel Standard Time:</strong><br>
+    Check in: 1400hrs (5 Star : 1500hrs)<br>
+    Check out:1200hrs
+</div>
 <div class="quotation-section-title">
     <strong>Inclusions:</strong>
 </div>
-
 <pre class="quotation-notes">
-Hotel Standard Time:
-Check in: 1400hrs (5 Star : 1500hrs)
-Check out:1200hrs
-
 · Accommodation on Double / Triple Sharing
 · Welcome drink in hotel
 · Rates include all service charges and VAT
