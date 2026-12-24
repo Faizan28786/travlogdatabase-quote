@@ -961,7 +961,7 @@ function createSegment(segmentData = null) {
   white-space:nowrap;
 ">
   <span style="font-size:12px;color:#64748b;">
-    2D1N Rate:
+    Per Night:
   </span>
   <strong class="segment-master-rate"
     style="font-size:14px;color:#1d4ed8;">
