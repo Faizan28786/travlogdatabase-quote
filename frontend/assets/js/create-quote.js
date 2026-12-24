@@ -948,7 +948,26 @@ function createSegment(segmentData = null) {
     <span class="segment-number">${segmentCounter}</span>
     <h3>City Segment ${segmentCounter}</h3>
   </div>
-
+<div style="
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-left:auto;
+  margin-right:12px;
+  padding:7px 14px;
+  background:#eff6ff;
+  border:1px solid #dbeafe;
+  border-radius:8px;
+  white-space:nowrap;
+">
+  <span style="font-size:12px;color:#64748b;">
+    2D1N Rate:
+  </span>
+  <strong class="segment-master-rate"
+    style="font-size:14px;color:#1d4ed8;">
+    —
+  </strong>
+</div>
   <button type="button" class="segment-remove-btn">
     <i class="fa-solid fa-trash"></i>
     Remove
@@ -1552,6 +1571,20 @@ function calculateSegmentCost(segmentEl) {
   const totalCostEl = segmentEl.querySelector(".segment-total-cost");
 
   const selectedHotel = getSelectedHotelRow(segmentEl);
+  // DISPLAY ONLY - Original 2D1N Hotel Master Rate
+  const masterRateEl = segmentEl.querySelector(".segment-master-rate");
+
+  if (masterRateEl) {
+    const rawRate = selectedHotel?.rate2D1N;
+    const rate = Number(rawRate);
+
+    masterRateEl.textContent =
+      rawRate != null &&
+        Number.isFinite(rate) &&
+        rate > 0
+        ? formatCurrency(rate)
+        : "N/A";
+  }
   console.log("SELECTED HOTEL :", selectedHotel);
   console.log("EXTRA BED :", selectedHotel?.extraBed);
   console.log("CHILD NO BED :", selectedHotel?.childNoBed);
@@ -3578,7 +3611,7 @@ Points to be Noted:
 <div class="quotation-title">
   <div>TRIP ID: <strong>${quoteNo}</strong></div>
   <div>DESTINATION: <strong>${country}</strong></div>
-  <div>TRAVEL DATE: <strong>${travelDate}</strong></div>
+  <div>TRAVEL DATE: <strong>${formatQuotationTravelDate(travelDate)}</strong></div>
   <div>NO OF PAX: <strong>${String(totalPax).padStart(2, "0")} ADULTS</strong></div>
   <div>NO OF ROOM: <strong>${String(rooms).padStart(2, "0")}</strong></div>
   <div>NO OF NIGHT: <strong>${totalNights}N/${totalNights + 1}D</strong></div>
@@ -6336,4 +6369,20 @@ document.getElementById("pricingSummaryToggle")
     );
 
   });
+function formatQuotationTravelDate(value) {
+  if (!value || value === "-") return "-";
 
+  const [year, month, day] = value.split("-");
+
+  const months = [
+    "Jan", "Feb", "Mar", "Apr",
+    "May", "Jun", "Jul", "Aug",
+    "Sep", "Oct", "Nov", "Dec"
+  ];
+
+  if (!year || !day || !months[Number(month) - 1]) {
+    return value;
+  }
+
+  return `${day} ${months[Number(month) - 1]} ' ${year}`;
+}
